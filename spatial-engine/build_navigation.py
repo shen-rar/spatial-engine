@@ -45,12 +45,15 @@ def twins(scene_id: str) -> tuple[Path, Path]:
 def build(scene_id: str) -> None:
     photo, plan = twins(scene_id)
     blueprint = json.loads((plan / "artifacts" / "blueprint.json").read_text(encoding="utf-8"))
-    cams = np.array(json.loads((photo / "artifacts" / "cameras.json").read_text())["centers"])
+    cam_json = json.loads((photo / "artifacts" / "cameras.json").read_text())
+    cams = np.array(cam_json["centers"])
+    fwds = np.array(cam_json["forwards"]) if "forwards" in cam_json else None
     rooms_file = photo / "rooms.json"
     rooms = json.loads(rooms_file.read_text(encoding="utf-8")) if rooms_file.exists() else []
 
     grid = build_floor_grid(blueprint, cams, rooms)
-    pois = build_pois(blueprint, grid, rooms, photo_prefix=f"{plan.name}/artifacts/")
+    pois = build_pois(blueprint, grid, rooms, photo_prefix=f"{plan.name}/artifacts/",
+                      cameras=(cams, fwds) if fwds is not None else None)
     nav = grid.to_map(cams[:, [0, 2]])
     for d in (photo, plan):
         (d / "artifacts" / "navgrid.json").write_text(json.dumps(nav, separators=(",", ":")), encoding="utf-8")

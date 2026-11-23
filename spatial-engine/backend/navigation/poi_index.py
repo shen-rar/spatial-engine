@@ -113,11 +113,43 @@ def _room_goal(grid: FloorGrid, k: int) -> tuple[tuple[float, float], tuple[floa
     return grid.center_of(*label), grid.center_of(*g), area
 
 
-def build_pois(blueprint: dict, grid: FloorGrid, rooms: list[dict], photo_prefix: str = "") -> dict:
+def _capture_goal(grid: FloorGrid, cams, target_xz, room: int | None, prefer: int | None = None,
+                  facing: bool = True) -> tuple[float, float] | None:
+    """A capture spot to route to: where the camera stood, so the arrival view is one the photoreal
+    model was trained on and is sharp. For an object (facing=True): 0.8-5 m from it, the camera
+    looking towards it, in its room, preferring about 2 m and the spot its photo came from. For a
+    room (facing=False): the spot inside it nearest target_xz. None when no spot qualifies."""
+    if cams is None:
+        return None
+    centers, forwards = cams
+    best, best_score = None, np.inf
+    for i, c in enumerate(centers):
+        dx, dz = target_xz[0] - c[0], target_xz[1] - c[2]
+        dist = math.hypot(dx, dz)
+        cell = grid.snap(c[0], c[2], max_m=0.5, room=room)
+        if cell is None:
+            continue
+        if facing:
+            f = forwards[i]
+            fl = math.hypot(f[0], f[2]) or 1.0
+            cos = (f[0] * dx + f[2] * dz) / (fl * max(dist, 1e-6))
+            if not (0.8 <= dist <= 5.0) or cos < 0.75:
+                continue
+            score = 0.5 * abs(dist - 2.0) + 2.0 * (1 - cos) - (0.6 if i == prefer else 0.0)
+        else:
+            score = dist
+        if score < best_score:
+            best, best_score = (float(c[0]), float(c[2])), score
+    return best
+
+
+def build_pois(blueprint: dict, grid: FloorGrid, rooms: list[dict], photo_prefix: str = "",
+               cameras: tuple | None = None) -> dict:
     """POI index of a house (written as artifacts/pois.json).
 
     photo_prefix: path from the scenes root to the blueprint scene's artifacts, so a photoreal
-    scene can show the photos its blueprint twin cropped (e.g. "house_1/artifacts/")."""
+    scene can show the photos its blueprint twin cropped (e.g. "house_1/artifacts/").
+    cameras: (centers, forwards) of the capture, so goals land on capture spots where possible."""
     hulls = object_footprints(blueprint)
     tagged = {oid: k for k, r in enumerate(rooms) for oid in r.get("objects", [])}
     objects = []
@@ -132,7 +164,7 @@ def build_pois(blueprint: dict, grid: FloorGrid, rooms: list[dict], photo_prefix
             c = grid.snap(x, z, max_m=1.5)
             k = grid.rooms[c] if c is not None else -1
         room = int(k) if k >= 0 else None
-        goal = _object_goal(grid, (x, z), room)
+        goal = _capture_goal(grid, cameras, (x, z), room, prefer=o.get("view")) or _object_goal(grid, (x, z), room)
         base = float(o.get("base", 0.0))
         entry = {
             "id": o["id"], "kind": "object", "name": o.get("name", o["id"]), "type": o.get("type"),
@@ -159,6 +191,7 @@ def build_pois(blueprint: dict, grid: FloorGrid, rooms: list[dict], photo_prefix
         if spot is None:
             continue
         label, goal, area = spot
+        goal = _capture_goal(grid, cameras, label, k, facing=False) or goal
         members = [p["id"] for p in objects if p["room"] == r["name"]]
         room_list.append({
             "id": slug(r["name"]), "kind": "room", "name": r["name"], "terms": r.get("aliases", []) + ["room"],

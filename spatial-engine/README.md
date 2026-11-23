@@ -279,8 +279,11 @@ room and zone borders follow the walls. Clicking the floor names the room with o
 
 **POI index.** Every room and measured object with its name, search terms (type synonyms such as
 couch/sofa, fridge/refrigerator; category; seat count for sofas: "3-seater"), centre, base and
-top height, plan footprint, room, photo, and a *goal*: the walkable spot to route to (about
-1.4 m from an object so you can see it, in its own room; the open middle of a room).
+top height, plan footprint, room, photo, and a *goal*: the walkable spot to route to. Where
+possible it is a capture spot (where the camera stood, looking towards the object, about 2 m
+away; for a room, the spot nearest its middle), because the photoreal model is sharpest from
+the views it was trained on; otherwise a spot about 1.4 m from the object in its room, or the
+open middle of the room. 72 of 136 objects and 14 of 16 rooms get a capture spot.
 
 **Search.** Free text over names, terms, rooms and categories; every word must match (exact,
 prefix, or one typo), names count most, rooms win ties; when nothing matches every word, the
