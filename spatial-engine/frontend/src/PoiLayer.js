@@ -32,10 +32,15 @@ export class PoiLayer {
     const canvas = viewer.renderer.domElement;
     let down = null;
     canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+    let tapTimer = null;
     canvas.addEventListener('pointerup', (e) => {
       if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6 || performance.now() - down.t > 450) return;
       if (this._busy()) return;
-      this._click(e);
+      if (e.pointerType !== 'touch') { this._click(e); return; }
+      // a tap waits a moment: a second tap makes it a double tap (walk there), not a card
+      if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; return; }
+      const at = { clientX: e.clientX, clientY: e.clientY };
+      tapTimer = setTimeout(() => { tapTimer = null; if (!this._busy()) this._click(at); }, 320);
     });
     let hoverAt = 0;
     canvas.addEventListener('pointermove', (e) => {

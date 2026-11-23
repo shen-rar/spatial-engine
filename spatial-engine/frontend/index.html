@@ -350,6 +350,16 @@
       #obj-photo img { max-height: 90px; }
       #toolbar { left: auto; width: min(460px, 58vw); }
       body.touch-walk #joystick { bottom: max(16px, env(safe-area-inset-bottom)); }
+      /* guidance and the tap card: a compact panel on the left, clear of the bar on the right */
+      #nav-panel, #poi-pop { right: auto !important; width: min(360px, 42vw) !important;
+                             bottom: max(var(--gap), env(safe-area-inset-bottom)) !important; }
+      .nav-head { padding: 8px 12px 6px; }
+      #nav-step { margin: 0 8px 8px; padding: 7px 10px; font-size: 13px; }
+      .nav-actions { padding: 0 8px 8px; }
+      .nav-actions button, .pop-actions button { padding: 8px 8px; }
+      #pop-img { max-height: 70px; }
+      body.navigating #hud #subtitle, body.navigating .hud-top { display: none; }
+      body.navigating.touch-walk #joystick { bottom: max(16px, env(safe-area-inset-bottom)); left: auto; right: 24px; }
     }
   </style>
 </head>
