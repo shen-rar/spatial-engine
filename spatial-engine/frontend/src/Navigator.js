@@ -52,6 +52,7 @@ export class Navigator {
     this._replanAt = 0;
     this._uiAt = 0;
     this._dom = new Map();  // last value written per element and property (see _set)
+    this._run = 0;          // bumped per destination and on end: a stale glide stops itself
     this.onChange = () => {};
 
     this.$('nav-end').onclick = () => this.end();
@@ -93,6 +94,7 @@ export class Navigator {
    * exists. opts.auto walks it straight away (a double-click on the floor).
    */
   routeTo(target, opts = {}) {
+    this._run++;
     const goal = target.goal ?? [target.x, target.z];
     if (!goal) return false;
     const pts = this._plan(this.origin(), goal);
@@ -394,8 +396,9 @@ export class Navigator {
     if (fromDir.lengthSq() < 1e-8) fromDir.copy(dirTo);
     fromDir.normalize();
     if (!v.inside) v.setInside(true);
-    const t0 = performance.now(), dur = 1100;
+    const t0 = performance.now(), dur = 1100, run = this._run;
     const step = () => {
+      if (run !== this._run) return;  // ended, or another destination picked, mid-glide
       const t = Math.min(1, (performance.now() - t0) / dur), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
       v.camera.position.lerpVectors(from, to, e);
       v.camera.position.y += Math.sin(Math.PI * e) * 0.6;  // a small hop over the furniture
@@ -409,7 +412,7 @@ export class Navigator {
   }
 
   _arrive() {
-    if (this.mode === 'arrived') return;
+    if (this.mode === 'arrived' || !this.dest) return;
     this.mode = 'arrived';
     this._dom.clear();
     this.$('nav-panel').classList.add('arrived');
@@ -421,6 +424,7 @@ export class Navigator {
   }
 
   end() {
+    this._run++;  // stops a glide in progress
     this.mode = 'idle';
     this._dom.clear();
     this.route = null;
