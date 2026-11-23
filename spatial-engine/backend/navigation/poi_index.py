@@ -80,8 +80,10 @@ def _object_goal(grid: FloorGrid, center_xz, room: int | None) -> tuple[float, f
     for want_room, reach in ((room, 3.0), (None, 4.0)) if room is not None else ((None, 4.0),):
         ix, iz = grid.cell_of(*center_xz)
         r = int(math.ceil(reach / grid.cell))
-        x0, x1 = max(0, ix - r), min(grid.shape[0], ix + r + 1)
-        z0, z1 = max(0, iz - r), min(grid.shape[1], iz + r + 1)
+        x0, x1 = max(0, ix - r), max(0, min(grid.shape[0], ix + r + 1))
+        z0, z1 = max(0, iz - r), max(0, min(grid.shape[1], iz + r + 1))
+        if x0 >= x1 or z0 >= z1:
+            continue
         ok = grid.status[x0:x1, z0:z1] == 1
         if want_room is not None:
             ok &= grid.rooms[x0:x1, z0:z1] == want_room

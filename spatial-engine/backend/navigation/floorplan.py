@@ -119,8 +119,11 @@ class FloorGrid:
         """Nearest walkable cell to (x, z) within max_m (optionally inside one room)."""
         ix, iz = self.cell_of(x, z)
         r = int(math.ceil(max_m / self.cell))
-        x0, x1 = max(0, ix - r), min(self.shape[0], ix + r + 1)
-        z0, z1 = max(0, iz - r), min(self.shape[1], iz + r + 1)
+        # clamp both ends: a negative end would slice from the far side of the grid
+        x0, x1 = max(0, ix - r), max(0, min(self.shape[0], ix + r + 1))
+        z0, z1 = max(0, iz - r), max(0, min(self.shape[1], iz + r + 1))
+        if x0 >= x1 or z0 >= z1:
+            return None
         ok = self.status[x0:x1, z0:z1] == STATUS_WALKABLE
         if room is not None:
             ok &= self.rooms[x0:x1, z0:z1] == room

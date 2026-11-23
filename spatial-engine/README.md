@@ -293,8 +293,9 @@ best partial matches are returned ("3-seater sofa" where the sofas seat four). T
 **Routes.** A* over 8 neighbours on the walkable grid (no cutting corners of obstacles), with a
 cost that rises within 0.7 m of an obstacle so routes keep to the middle of a passage rather than
 skimming a table, then line-of-sight shortcuts that straighten the grid staircase into a few
-direct legs. On the three houses, routes between every pair of rooms are 1.01-1.17x the straight
-line (median) and take about 25 ms in Python, less in the browser.
+direct legs. On the three houses, all 793 routes from every room to every room and object are
+found, 1.00-1.12x the straight line (median per house), at least 0.28 m from any obstacle, in
+0.2-0.4 ms each in the browser (median; about 25 ms in Python).
 
 **In the viewer.**
 - *Find in scene* lists the house (rooms, then every object under its room) and ranks matches as

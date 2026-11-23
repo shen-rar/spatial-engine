@@ -82,6 +82,7 @@ def test_route_avoids_furniture_but_not_rugs(house):
 def test_unreachable_goal(house):
     _, grid, _ = house
     assert grid.plan((1.0, 1.0), (30.0, 30.0)) is None  # outside the house
+    assert grid.snap(5.0, -1.5, max_m=0.5) is None  # just off the grid's edge: nothing within reach
 
 
 def test_rooms_follow_the_wall(house):
