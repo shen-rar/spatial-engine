@@ -3,6 +3,10 @@ import { PoiSearchUI } from './PoiSearchUI.js';
 import { FieldHUD } from './FieldHUD.js';
 import { Sandbox } from './Sandbox.js';
 import { ObjectInspector } from './ObjectInspector.js';
+import { PoiIndex } from './PoiIndex.js';
+import { PoiLayer } from './PoiLayer.js';
+import { Navigator } from './Navigator.js';
+import { SearchPanel } from './SearchPanel.js';
 
 // Configuration
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
@@ -171,19 +175,50 @@ async function main() {
     hud.setSubtitle(`Failed to load "${SCENE_ID}". Check the backend at ${API_BASE_URL || 'this origin'}.`);
   }
 
-  // Poi search keeps its own panel logic
-  // blueprint scenes: every piece is listed under Find in scene and opens its card when picked
-  // (or clicked in 3D); photoreal scenes search the scene's labelled points of interest
-  if (viewer.blueprintObjects?.length) {
-    window.__inspector = new ObjectInspector(viewer, API_BASE_URL);
+  // Points of interest (scenes built with build_navigation.py): every room and object can be
+  // searched, clicked to reveal its name, and routed to with turn-by-turn guidance. Blueprint
+  // pieces also open the inspector's card. Older scenes keep the plain search.
+  const index = await PoiIndex.load(API_BASE_URL, SCENE_ID);
+  const blueprint = !!viewer.blueprintObjects?.length;
+  const inspector = blueprint ? new ObjectInspector(viewer, API_BASE_URL, { list: !index }) : null;
+  window.__inspector = inspector;
+  if (index && viewer.gridPlanner) {
+    const nav = new Navigator(viewer, hud);
+    viewer.navigator = nav;
+    const layer = new PoiLayer(viewer, hud, index, nav, { apiBase: API_BASE_URL, inspector });
+    new SearchPanel(index, layer);
+    window.__poi = { index, nav, layer };
+    hud.roomLabels = index.rooms.map((r) => ({ name: r.name, x: r.center[0], z: r.center[2] }));
+    viewer.onTravel = (p) => nav.routeToPoint(p, { auto: true });  // double-click the floor: walk there
+    hud.onMapClick = (x, z) => nav.routeToPoint({ x, z });
+    $('obj-go').hidden = false;  // a blueprint piece's card: route to it
+    $('obj-go').onclick = () => {
+      const poi = inspector?.selected && index.get('object', inspector.selected.info.id);
+      if (poi) layer.select(poi);
+    };
+    const labels = $('btn-labels');
+    labels.hidden = false;
+    labels.classList.add('on');
+    const toggleLabels = () => layer.setTagsVisible(labels.classList.toggle('on'));
+    labels.onclick = toggleLabels;
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'l' && !['INPUT', 'TEXTAREA'].includes(e.target?.tagName)) toggleLabels();
+    });
+    if (hud.map?.rooms) {
+      $('map-legend').innerHTML = '<span><i class="sw-you"></i>you</span><span><i class="sw-room"></i>rooms</span>'
+        + '<span><i class="sw-wall"></i>walls, furniture</span><span id="legend-route"><i class="sw-route"></i>route</span>'
+        + '<span><i class="sw-dest"></i>destination</span><span id="legend-prop" style="display:none"><i class="sw-prop"></i>placed</span>';
+    }
+  } else if (!blueprint) {
+    new PoiSearchUI(viewer);
+  }
+  if (blueprint || index) {
     $('btn-find').hidden = false;
     $('btn-find').onclick = () => $('btn-find').classList.toggle('on', document.body.classList.toggle('find-open'));
     // the menu sits under the (now taller) search panel
     const place = () => { $('toolbar').style.top = `${$('search-panel').getBoundingClientRect().bottom + 10}px`; };
     place();
     window.addEventListener('resize', place);
-  } else {
-    new PoiSearchUI(viewer);
   }
 }
 

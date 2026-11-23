@@ -1,0 +1,12 @@
+[
+  {"name": "Kitchen", "aliases": ["cooking area", "pantry", "breakfast bar"],
+   "objects": ["island", "stool_1", "stool_3", "refrigerator", "display_cabinets", "pantry", "kitchen_plant", "round_rug"]},
+  {"name": "Dining area", "aliases": ["dining room", "dining", "eating area"],
+   "objects": ["dining", "sideboard", "dining_pendant_1", "curtain_door"]},
+  {"name": "Living room", "aliases": ["lounge", "family room", "sitting room", "tv room"],
+   "objects": ["sofa_main", "sofa_side", "coffee_table", "rug", "chandelier", "tv", "fireplace", "curtain_right", "console"]},
+  {"name": "Reading nook", "aliases": ["window seat", "sitting nook", "reading corner"],
+   "objects": ["tufted_chair_1", "tufted_chair_2", "side_table", "window_plant", "table_plant", "curtain_left"]},
+  {"name": "Music corner", "aliases": ["piano room", "music room", "piano"],
+   "objects": ["piano", "crystal_pendant"]}
+]

@@ -3,10 +3,11 @@ that reads `_headers` / `_redirects`).
 
     cd frontend && npm run build && cd ..
     python export_static.py site/
-    npx wrangler pages deploy site --project-name spatial-engine
+    npx wrangler deploy                      (wrangler.jsonc: assets from site/)
 
 The backend's read-only answers are written as files and mapped onto the API paths with
-`_redirects` rewrites; routes are planned in the browser on the exported floor-plan grid.
+`_redirects` rewrites; routes and POI search run in the browser on the exported floor grid and
+POI index (navgrid.json, pois.json), with the same algorithms as the backend.
 Only the files the viewer loads are copied (no training .ply files, keyframes or COLMAP).
 """
 import argparse
@@ -19,7 +20,7 @@ from fastapi.testclient import TestClient
 from backend.main import DATA_ROOT, FRONTEND_DIST, app
 
 SCENE_FILES = ("visual_splats.ksplat", "collision_mesh.glb", "cameras.json", "reference.jpg",
-               "blueprint.json", "furniture.json")
+               "blueprint.json", "furniture.json", "navgrid.json", "pois.json")
 MAX_FILE = 25 * 1024 * 1024  # Cloudflare Pages per-file limit
 
 HEADERS = """/*

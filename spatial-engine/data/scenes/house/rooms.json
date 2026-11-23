@@ -1,0 +1,14 @@
+[
+  {"name": "Living room", "aliases": ["lounge", "family room", "drawing room", "double-height living"],
+   "objects": ["sectional", "armchair_1", "armchair_2", "coffee_table", "tv", "bubble_chandelier", "living_curtain", "staircase"]},
+  {"name": "Hall lounge", "aliases": ["hall", "tv lounge", "sitting room", "den"],
+   "objects": ["hall_sofa_curved", "hall_sofa", "hall_armchair", "hall_tv", "hall_coffee_table", "hall_console", "hall_rug", "hall_plant"]},
+  {"name": "Dining area", "aliases": ["dining room", "dining hall", "eating area"],
+   "objects": ["dining", "dining_pendants", "dining_centerpiece"]},
+  {"name": "Games room", "aliases": ["pool room", "billiards room", "game room"],
+   "objects": ["pool_table", "display_cabinet"]},
+  {"name": "Kitchen and bar", "aliases": ["kitchen", "bar", "cooking area", "breakfast bar"],
+   "objects": ["kitchen_island", "kitchen_counter", "bar", "stool_1", "stool_2", "niche_vases", "counter_plant"]},
+  {"name": "Terrace", "aliases": ["patio", "balcony", "outdoor seating", "deck"],
+   "objects": ["terrace_sofa", "terrace_side_table", "terrace_chair_1", "terrace_chair_2", "terrace_table"]}
+]

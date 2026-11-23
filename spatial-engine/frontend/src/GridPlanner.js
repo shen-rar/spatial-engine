@@ -1,25 +1,36 @@
 /**
- * In-browser route planning on the floor-plan grid, for static hosting where there is no
- * backend to run the Theta* planner. Same grid as the minimap (status 1 = walkable with the
- * agent radius already applied), A* over 8 neighbours, then line-of-sight shortcuts so the
- * route is a few straight legs instead of a staircase.
+ * In-browser route planning on the floor-plan grid: the same algorithm as the backend's
+ * FloorGrid.plan (backend/navigation/floorplan.py), so routes are instant and identical with or
+ * without a server. Status 1 = walkable with the walker's radius already applied; A* over 8
+ * neighbours with a cost for squeezing past obstacles, then line-of-sight shortcuts so the route
+ * is a few straight legs instead of a staircase.
  *
- * Routes keep to the filmed part of the house: the capture walk itself (someone walked it, so
- * it is passable even where splat clutter marks the grid blocked) and open cells near it. The
- * grid's floor reaches past the walls, so unrestricted routes would detour around the outside.
+ * Blueprint grids (build_navigation.py) are exact: walls, outline and furniture footprints.
+ * Older mesh grids mark splat clutter as blocked and their floor reaches past the walls, so
+ * there routes keep to the filmed part of the house: the capture walk itself (someone walked
+ * it) and open cells near it.
  */
 const EYE_HEIGHT_M = 1.5;  // the backend planner's camera_eye_height_m
 const CORRIDOR_M = 0.35;   // half-width of the always-passable lane along the capture walk
 const NEAR_M = 1.5;        // open cells this close to the walk are usable too
 const MAX_STEP_M = 6.0;    // a longer jump between capture spots is a bad merge, not a walk
+const AGENT_RADIUS_M = 0.3, COMFORT_M = 0.7;  // as in floorplan.py
 
 export class GridPlanner {
   constructor(map) {
-    this.m = map;  // { nx, nz, origin: [x, z], cell, status: Uint8Array (ix outer, iz inner), capture }
-    this.ok = this._usable();
+    // { nx, nz, origin: [x, z], cell, status: Uint8Array (ix outer, iz inner), capture, clearance? }
+    this.m = map;
+    this.ok = map.clearance ? Uint8Array.from(map.status, (s) => (s === 1 ? 1 : 0)) : this._usable();
   }
 
-  /** 1 where routes may go: the capture lane, plus open cells within NEAR_M of it. */
+  /** Extra cost near obstacles, as FloorGrid._step_cost: free beyond COMFORT_M, 2x at the radius. */
+  _cost(i) {
+    const c = this.m.clearance;
+    if (!c) return 1;
+    return 1 + Math.max(0, COMFORT_M - c[i] / 100) / (COMFORT_M - AGENT_RADIUS_M);
+  }
+
+  /** Mesh grids: 1 where routes may go, the capture lane plus open cells within NEAR_M of it. */
   _usable() {
     const m = this.m, n = m.nx * m.nz;
     const pts = m.capture ?? [];
@@ -90,19 +101,15 @@ export class GridPlanner {
     return null;
   }
 
+  /** Every cell the segment a-b passes over is walkable (sampled at half cells, as in Python). */
   _lineOfSight(a, b) {
-    let [x0, z0] = a;
-    const [x1, z1] = b;
-    const dx = Math.abs(x1 - x0), dz = Math.abs(z1 - z0);
-    const sx = x0 < x1 ? 1 : -1, sz = z0 < z1 ? 1 : -1;
-    let err = dx - dz;
-    for (;;) {
-      if (!this._walkable(x0, z0)) return false;
-      if (x0 === x1 && z0 === z1) return true;
-      const e2 = 2 * err;
-      if (e2 > -dz) { err -= dz; x0 += sx; }
-      if (e2 < dx) { err += dx; z0 += sz; }
+    const [ax, az] = a, [bx, bz] = b;
+    const n = Math.floor(Math.max(Math.abs(bx - ax), Math.abs(bz - az)) * 2) + 1;
+    for (let k = 0; k <= n; k++) {
+      const t = k / n;
+      if (!this._walkable(Math.round(ax + (bx - ax) * t), Math.round(az + (bz - az) * t))) return false;
     }
+    return true;
   }
 
   /** Same shape as the backend's plan-path response, or null when no route exists. */
@@ -158,7 +165,7 @@ export class GridPlanner {
           const jx = ix + dx, jz = iz + dz;
           if (!this._walkable(jx, jz)) continue;
           if (dx && dz && !(this._walkable(ix + dx, iz) && this._walkable(ix, iz + dz))) continue;  // no corner cutting
-          const j = idx(jx, jz), t = gScore[i] + (dx && dz ? Math.SQRT2 : 1);
+          const j = idx(jx, jz), t = gScore[i] + (dx && dz ? Math.SQRT2 : 1) * this._cost(j);
           if (t < gScore[j]) { gScore[j] = t; came[j] = i; push(t + h(jx, jz), j); }
         }
       }
@@ -177,10 +184,17 @@ export class GridPlanner {
     const toWorld = ([ix, iz]) => [m.origin[0] + (ix + 0.5) * m.cell, EYE_HEIGHT_M, m.origin[1] + (iz + 0.5) * m.cell];
     const waypoints = legs.map(toWorld);
     waypoints[0] = [startXYZ[0], EYE_HEIGHT_M, startXYZ[2]];
-    let total = 0;
+    let total = 0, clear = Infinity;
     for (let k = 1; k < waypoints.length; k++) {
-      total += Math.hypot(waypoints[k][0] - waypoints[k - 1][0], waypoints[k][2] - waypoints[k - 1][2]);
+      const [ax, , az] = waypoints[k - 1], [bx, , bz] = waypoints[k];
+      total += Math.hypot(bx - ax, bz - az);
+      if (m.clearance) {
+        for (let t = 0.125; t <= 1; t += 0.125) {
+          const [ix, iz] = this._cell(ax + (bx - ax) * t, az + (bz - az) * t);
+          if (ix >= 0 && iz >= 0 && ix < m.nx && iz < m.nz) clear = Math.min(clear, m.clearance[ix * m.nz + iz] / 100);
+        }
+      }
     }
-    return { waypoints_3d: waypoints, total_length_m: total };
+    return { waypoints_3d: waypoints, total_length_m: total, min_obstacle_clearance_m: Number.isFinite(clear) ? clear : null };
   }
 }

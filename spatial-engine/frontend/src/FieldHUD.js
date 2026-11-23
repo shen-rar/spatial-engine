@@ -4,6 +4,8 @@ import { GridPlanner } from './GridPlanner.js';
 /**
  * Field System HUD: live plan (minimap) built from the backend's per-cell map status,
  * the "real frame" reference panel, the enter-the-space gate and the status stamp.
+ * A blueprint map (build_navigation.py) also carries room zones: each room gets its own tint
+ * and its name, so the minimap reads as a labelled floor plan.
  */
 const COLORS = {
   0: [45, 58, 72],      // unseen
@@ -11,6 +13,17 @@ const COLORS = {
   2: [240, 113, 103],  // blocked
 };
 const CAPTURE = [240, 199, 94];
+// blueprint maps: walkable floor tinted per room, furniture and walls dark, outside the house darker
+const ROOM_TINTS = [[120, 170, 235], [130, 205, 160], [235, 180, 120], [195, 150, 225], [110, 200, 205], [225, 205, 120],
+  [235, 145, 150], [160, 175, 200]];
+const PLAN_OUTSIDE = [16, 19, 24], PLAN_BLOCKED = [52, 58, 70];
+
+const decode = (b64) => {
+  const bin = atob(b64);
+  const a = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return a;
+};
 
 export class FieldHUD {
   constructor(viewer, apiBase, sceneId) {
@@ -19,6 +32,8 @@ export class FieldHUD {
     this.sceneId = sceneId;
     this.map = null;             // { nx, nz, origin, cell, status, capture }
     this.route = [];             // waypoints of the active route, [x, y, z]
+    this.goal = null;            // the route's destination {x, z}
+    this.roomLabels = [];        // [{name, x, z}] written on the plan
     this.props = [];             // placed sandbox props, [{x, y, z}]
     this.onMapClick = () => {};
 
@@ -35,12 +50,13 @@ export class FieldHUD {
       const r = await fetch(`${this.apiBase}/api/v1/scenes/${this.sceneId}/map`);
       if (!r.ok) return false;
       const j = await r.json();
-      const bin = atob(j.status_b64);
-      const status = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) status[i] = bin.charCodeAt(i);
       this.map = {
-        nx: j.nx, nz: j.nz, origin: j.origin_xz, cell: j.cell_size_m, status,
+        nx: j.nx, nz: j.nz, origin: j.origin_xz, cell: j.cell_size_m, status: decode(j.status_b64),
         capture: j.capture_cells,
+        // blueprint maps: clearance (cm) for the planner's cost, rooms (index + 1) for labels
+        clearance: j.clearance_cm_b64 ? decode(j.clearance_cm_b64) : null,
+        rooms: j.rooms_b64 ? decode(j.rooms_b64) : null,
+        roomNames: j.room_names ?? [],
       };
       this.viewer.gridPlanner = new GridPlanner(this.map);
       this._paintBase();
@@ -48,6 +64,16 @@ export class FieldHUD {
     } catch {
       return false;
     }
+  }
+
+  /** Name of the room at a world position (blueprint maps), or null. */
+  roomAt(x, z) {
+    const m = this.map;
+    if (!m?.rooms) return null;
+    const ix = Math.floor((x - m.origin[0]) / m.cell), iz = Math.floor((z - m.origin[1]) / m.cell);
+    if (ix < 0 || iz < 0 || ix >= m.nx || iz >= m.nz) return null;
+    const k = m.rooms[ix * m.nz + iz];
+    return k ? m.roomNames[k - 1] ?? null : null;
   }
 
   /** Map status at a world position: 0 unseen, 1 open, 2 blocked (1 if no map loaded). */
@@ -69,14 +95,21 @@ export class FieldHUD {
     const img = bctx.createImageData(m.nx, m.nz);
     for (let ix = 0; ix < m.nx; ix++) {
       for (let iz = 0; iz < m.nz; iz++) {
-        const c = COLORS[m.status[ix * m.nz + iz]] || COLORS[0];
+        const i = ix * m.nz + iz, st = m.status[i];
+        let c = COLORS[st] || COLORS[0];
+        if (m.rooms) {
+          const k = m.rooms[i];
+          c = st === 0 ? PLAN_OUTSIDE : st === 2 ? PLAN_BLOCKED : k ? ROOM_TINTS[(k - 1) % ROOM_TINTS.length] : COLORS[1];
+        }
         const p = (iz * m.nx + ix) * 4;     // image rows are z, columns are x
         img.data[p] = c[0]; img.data[p + 1] = c[1]; img.data[p + 2] = c[2]; img.data[p + 3] = 255;
       }
     }
     bctx.putImageData(img, 0, 0);
-    bctx.fillStyle = `rgb(${CAPTURE.join(',')})`;
-    for (const [ix, iz] of m.capture) bctx.fillRect(ix, iz, 1, 1);
+    if (!m.rooms) {  // the capture walk: on mesh maps only (a labelled plan reads cleaner without it)
+      bctx.fillStyle = `rgb(${CAPTURE.join(',')})`;
+      for (const [ix, iz] of m.capture) bctx.fillRect(ix, iz, 1, 1);
+    }
   }
 
   _worldToCanvas(x, z) {
@@ -125,6 +158,20 @@ export class FieldHUD {
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this.base, x0, y0, m.nx * s, m.nz * s);
 
+    const k = W / Math.max(1, this.canvas.clientWidth || W);  // canvas px per CSS px
+    if (this.roomLabels.length) {
+      ctx.font = `600 ${Math.round(10 * k)}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const r of this.roomLabels) {
+        const [px, py] = this._worldToCanvas(r.x, r.z);
+        ctx.lineWidth = 3 * k;
+        ctx.strokeStyle = 'rgba(10,15,20,.85)';
+        ctx.strokeText(r.name, px, py);
+        ctx.fillStyle = '#f3f4f6';
+        ctx.fillText(r.name, px, py);
+      }
+    }
     if (this.route.length > 1) {
       ctx.strokeStyle = '#ffffff';
       ctx.setLineDash([8, 5]);
@@ -136,6 +183,16 @@ export class FieldHUD {
       });
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+    if (this.goal) {  // destination pin
+      const [px, py] = this._worldToCanvas(this.goal.x, this.goal.z);
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#0a0f14';
+      ctx.lineWidth = 2 * k;
+      ctx.beginPath();
+      ctx.arc(px, py, 6 * k, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     }
     for (const p of this.props) {
       const [px, py] = this._worldToCanvas(p.x, p.z);

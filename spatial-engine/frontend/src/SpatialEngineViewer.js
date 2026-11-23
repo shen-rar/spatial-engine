@@ -58,6 +58,8 @@ export class SpatialEngineViewer {
     this.flightTotalLength = 1.0;
     this.isFlying = false;
     this.clock = new THREE.Clock();
+    this.frameHooks = [];   // f(dt) every animation frame (navigation, POI tags), drawn or not
+    this.onTravel = null;   // double-click on the floor: (point) => ..., else navigateToPoint
 
     // On-demand rendering: draw while something changes, then idle the GPU
     this._redrawFrames = 0;
@@ -584,7 +586,8 @@ export class SpatialEngineViewer {
       this.raycaster.setFromCamera(mouse, this.camera);
       const hits = this.raycaster.intersectObject(this.collisionMesh, true);
       if (hits.length > 0) {
-        this.navigateToPoint(hits[0].point);
+        if (this.onTravel) this.onTravel(hits[0].point);
+        else this.navigateToPoint(hits[0].point);
       }
     };
     const canvas = this.renderer.domElement;
@@ -622,6 +625,7 @@ export class SpatialEngineViewer {
         this.camera.position.copy(this.flightCurve.getPointAt(this.flightProgress));
         this.controls.target.lerp(this.flightCurve.getPointAt(Math.min(1.0, this.flightProgress + 0.04)), 0.18);
       }
+      for (const f of this.frameHooks) f(dt);
       if (this.roam.walking) this.roam.update(dt);
       if (!this.roam.walking || this.roam.touch) {  // touch walking still looks by dragging
         this.controls.update(dt); // dt keeps auto look-around at the same speed on any refresh rate

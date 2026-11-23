@@ -33,3 +33,4 @@ spatial-engine/data/scenes/*/keyframes/
 spatial-engine/data/scenes/demo_office/
 spatial-engine/site/
 spatial-engine/.wrangler/
+.claude/

@@ -219,6 +219,9 @@ export class Sandbox {
   }
 
   async routeTo(x, y, z) {
+    if (this.viewer.navigator) {  // guided route (scenes with a floor grid and POIs)
+      return this.viewer.navigator.routeToPoint(new THREE.Vector3(x, y, z)) || this._toast('route: no path');
+    }
     const path = await this.viewer.navigateToPoint(new THREE.Vector3(x, y, z));
     if (!path) return this._toast('route: no path');
     this.hud.route = path.waypoints_3d;

@@ -20,7 +20,8 @@ const GROUPS = [
  * dragging (or "Orbit 360°") turns around it.
  */
 export class ObjectInspector {
-  constructor(viewer, apiBase) {
+  /** opts.list: false when SearchPanel lists the house instead (scenes with pois.json). */
+  constructor(viewer, apiBase, opts = {}) {
     this.viewer = viewer;
     this.apiBase = apiBase;
     this.ray = new THREE.Raycaster();
@@ -48,7 +49,7 @@ export class ObjectInspector {
     });
     this.$('obj-close').onclick = () => this.select(null);
     this.$('obj-orbit').onclick = () => this.toggleOrbit();
-    this._buildList();
+    if (opts.list !== false) this._buildList();
   }
 
   /**

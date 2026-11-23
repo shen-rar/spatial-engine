@@ -78,7 +78,7 @@
     #obj-list[hidden] { display: none; }
     .obj-list-head { display: flex; justify-content: space-between; padding: 8px 14px; font-size: 11px; color: var(--faint); }
     .obj-list-head span:first-child { color: var(--muted); font-weight: 500; }
-    #obj-list-items { max-height: min(340px, calc(100vh - 420px)); overflow-y: auto; padding: 0 6px 8px; scrollbar-width: thin;
+    #obj-list-items { max-height: min(340px, calc(100vh - 480px)); overflow-y: auto; padding: 0 6px 8px; scrollbar-width: thin;
                       scrollbar-color: rgba(255,255,255,.18) transparent; }
     .obj-group { position: sticky; top: 0; z-index: 1; padding: 8px 8px 4px; font-size: 11px; font-weight: 600; color: var(--muted);
                  background: rgba(22,24,29,.98); }
@@ -207,6 +207,55 @@
     @media (max-width: 1000px) { #status-bar, #map-wrap { display: none; } }
     #scene-info { display: none; }
 
+    /* points of interest: room tags, the click card, guidance */
+    #room-tags { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+    #room-tags.hidden, .room-tag.hidden, #poi-pop.hidden, #nav-panel.hidden, #nav-arrow.hidden, #nav-label.hidden { display: none; }
+    .room-tag { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; cursor: pointer;
+                background: rgba(13, 15, 18, .72); color: #fff; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px;
+                padding: 4px 11px; font: 600 12px 'Inter', sans-serif; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+                box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+    .room-tag:hover { background: var(--accent); border-color: var(--accent); }
+    #poi-pop { position: fixed; z-index: 26; width: 268px; }
+    #pop-img { display: block; width: 100%; max-height: 130px; object-fit: cover; background: #0b0c0f; }
+    #pop-img[hidden] { display: none; }
+    .pop-body { padding: 10px 12px 12px; }
+    .pop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    #pop-name { font-size: 15px; font-weight: 600; line-height: 1.3; }
+    #pop-close, #nav-end { background: none; border: 0; color: var(--muted); font-size: 18px; line-height: 1; padding: 0 2px; }
+    #pop-close:hover, #nav-end:hover { color: var(--text); }
+    #pop-meta { font-size: 12px; color: var(--muted); margin: 3px 0 10px; }
+    .pop-actions, .nav-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pop-actions button, .nav-actions button { border-radius: var(--radius-sm); padding: 8px 10px; font-size: 12px; font-weight: 600;
+                border: 1px solid var(--edge-strong); color: var(--text); background: var(--surface-2); }
+    .pop-actions button[hidden] { display: none; }
+    .pop-actions button:hover, .nav-actions button:hover { background: rgba(255, 255, 255, .08); }
+    .pop-actions .primary, .nav-actions .primary, #obj-card .actions > .primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .pop-actions .primary:hover, .nav-actions .primary:hover { background: var(--accent-hover); }
+    #obj-card .actions > [hidden] { display: none; }
+
+    #nav-panel { position: fixed; left: 50%; bottom: 56px; transform: translateX(-50%); width: min(420px, calc(100vw - 32px)); z-index: 21; }
+    .nav-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 11px 14px 8px; }
+    #nav-dest { font-size: 16px; font-weight: 600; margin-top: 2px; }
+    #nav-meta { font-size: 12px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+    #nav-step { display: flex; align-items: center; gap: 10px; margin: 0 10px 10px; padding: 9px 12px; border-radius: var(--radius-sm);
+                background: var(--accent-soft); color: #bfdbfe; font-size: 14px; font-weight: 600; }
+    #nav-step-icon { flex: none; width: 22px; height: 22px; fill: #93c5fd; transition: transform .3s; }
+    .nav-actions { padding: 0 10px 10px; }
+    #nav-panel.arrived #nav-step { background: rgba(34, 197, 94, .15); color: #86efac; }
+    #nav-panel.arrived #nav-step-icon { fill: #86efac; }
+    #nav-panel.arrived .nav-actions { display: none; }
+    #nav-arrow { position: fixed; left: 50%; top: 14px; width: 54px; height: 54px; z-index: 12; transform: translateX(-50%);
+                 transform-origin: 50% 50%; pointer-events: none; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .55)); }
+    #nav-arrow svg { width: 100%; height: 100%; fill: #f59e0b; stroke: #0d0f12; stroke-width: 2; stroke-linejoin: round; }
+    #nav-label { position: fixed; z-index: 11; pointer-events: none; transform: translate(-50%, -100%); white-space: nowrap;
+                 background: #f59e0b; color: #111827; padding: 4px 10px; border-radius: 6px; font: 600 12px 'Inter', sans-serif;
+                 box-shadow: 0 4px 12px rgba(0, 0, 0, .4); }
+    body.navigating #toast { top: 80px; }
+    body.navigating #center-hint { display: none; }
+    .obj-row.room .n { font-weight: 600; }
+    #map-legend i.sw-room { background: linear-gradient(90deg, #78aaeb 0 33%, #82cda0 33% 66%, #ebb478 66%); }
+    .sw-wall { background: #343a46; } .sw-dest { background: #f59e0b; border-radius: 50% !important; }
+
     /* Phones (portrait, or landscape on a touch screen): the same panels, rearranged for a thumb.
        Header on top, a bottom bar of large buttons, and the list, card and floor plan as sheets
        above the bar. Desktop layout above is untouched; everything below is phone only. */
@@ -237,6 +286,7 @@
       #toolbar kbd { display: none; }
       #toolbar .phone-only { display: flex; }
       #toolbar .phone-only[hidden] { display: none; }
+      #toolbar #btn-labels { display: none; }  /* tags stay on; the bar keeps five buttons */
 
       /* Find in scene: a sheet over the lower half, opened from the bar */
       #search-panel { display: none; top: auto; bottom: var(--bar); left: var(--gap); right: var(--gap); width: auto; z-index: 19; }
@@ -275,6 +325,19 @@
       #joy-knob { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%;
                   background: rgba(243, 244, 246, .9); box-shadow: 0 2px 10px rgba(0,0,0,.4); pointer-events: none; }
       body.touch-walk.map-open #map-wrap { bottom: calc(var(--bar) + 4px); }
+
+      /* guidance and the click card: sheets above the bar; the stick and plan move up over them */
+      #nav-panel { left: var(--gap); right: var(--gap); width: auto; transform: none; bottom: var(--bar); z-index: 19; }
+      #nav-panel .eyebrow { display: none; }
+      .nav-actions button, .pop-actions button { padding: 11px 10px; font-size: 13px; }
+      body.navigating #obj-card { display: none; }
+      body.navigating.touch-walk #joystick { bottom: calc(var(--bar) + 176px); }
+      body.navigating.map-open #map-wrap { bottom: calc(var(--bar) + 176px); }
+      #poi-pop { left: var(--gap) !important; right: var(--gap); width: auto; top: auto !important; bottom: var(--bar); z-index: 27; }
+      #pop-img { max-height: 110px; }
+      #nav-arrow { top: calc(max(var(--gap), env(safe-area-inset-top)) + 100px); width: 46px; height: 46px; }
+      .room-tag { font-size: 11px; padding: 3px 9px; }
+      body.navigating #toast { top: auto; }
     }
     /* phone on its side: little height, so header and sheets keep to the left half */
     @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
@@ -357,9 +420,30 @@
     <div id="obj-type"></div>
     <div id="obj-dims"></div>
     <div class="note">Measured from the capture. Values marked typical are standard for this kind of piece.</div>
-    <div class="actions"><button id="obj-orbit">Orbit 360°</button></div>
+    <div class="actions"><button id="obj-go" class="primary" hidden>Directions</button><button id="obj-orbit">Orbit 360°</button></div>
   </section>
   <div id="obj-tip" class="hidden"></div>
+
+  <!-- points of interest: room tags in 3D, the card a click opens, and turn-by-turn guidance -->
+  <div id="room-tags"></div>
+  <section id="poi-pop" class="panel hidden" aria-live="polite">
+    <img id="pop-img" alt="" hidden>
+    <div class="pop-body">
+      <div class="pop-head"><div id="pop-name"></div><button id="pop-close" aria-label="Close" title="Close (Esc)">×</button></div>
+      <div id="pop-meta"></div>
+      <div class="pop-actions"><button id="pop-go" class="primary">Directions</button><button id="pop-jump">Jump there</button></div>
+    </div>
+  </section>
+  <section id="nav-panel" class="panel hidden" aria-live="polite" aria-label="Navigation">
+    <div class="nav-head">
+      <div class="nav-titles"><div class="eyebrow">Navigating to</div><div id="nav-dest"></div><div id="nav-meta"></div></div>
+      <button id="nav-end" aria-label="End navigation" title="End navigation">×</button>
+    </div>
+    <div id="nav-step"><svg id="nav-step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v10h-5V11H5z"/></svg><span id="nav-step-text"></span></div>
+    <div class="nav-actions"><button id="nav-walk" class="primary">Walk me there</button><button id="nav-jump">Jump there</button></div>
+  </section>
+  <div id="nav-arrow" class="hidden" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3l15 33-15-8.5L9 36z"/></svg></div>
+  <div id="nav-label" class="hidden"></div>
 
   <div id="center-hint">Enter the scene</div>
   <div id="reticle" class="hidden"></div>
@@ -398,6 +482,7 @@
     <button id="btn-plan">Overview<kbd>M</kbd></button>
     <button id="btn-measure">Measure<kbd>U</kbd></button>
     <button id="btn-sandbox">Prop tray<kbd>G</kbd></button>
+    <button id="btn-labels" hidden>Room labels<kbd>L</kbd></button>
     <button id="btn-find" class="phone-only" hidden>Find</button>
     <button id="btn-map" class="phone-only" hidden>Map</button>
   </div>

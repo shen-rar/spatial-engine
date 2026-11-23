@@ -1,0 +1,12 @@
+[
+  {"name": "Entrance hall", "aliases": ["entrance", "foyer", "entry", "hallway", "front door"],
+   "points": [[-5.5, -9.0], [-4.0, -7.5], [-2.5, -8.5]]},
+  {"name": "Dining room", "aliases": ["dining", "dining hall", "eating area"],
+   "objects": ["dining", "stick_chandelier", "dining_rug", "console_lamp", "staircase"]},
+  {"name": "Sitting area", "aliases": ["reading corner", "armchair corner", "lounge corner"],
+   "objects": ["armchair_1", "armchair_2", "marble_table", "hide_rug", "fig_plant", "white_sculpture"]},
+  {"name": "Living room", "aliases": ["lounge", "family room", "fireplace room", "sitting room"],
+   "objects": ["sofa_back", "sofa_side", "tub_chair_1", "tub_chair_2", "coffee_table", "fireplace", "side_table", "gold_pouf"]},
+  {"name": "Gallery corridor", "aliases": ["corridor", "hallway", "gallery", "art wall"],
+   "objects": ["hall_art", "big_painting", "dining_art", "floor_lamp"]}
+]
