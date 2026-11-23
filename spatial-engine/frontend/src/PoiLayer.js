@@ -74,15 +74,21 @@ export class PoiLayer {
 
   setTagsVisible(on) {
     this.showTags = on;
+    this._viewKey = null;  // place them afresh when shown again
     this.$('room-tags').classList.toggle('hidden', !on);
   }
 
   _placeTags() {
     if (!this.showTags || !this.tags.length) return;
     const v = this.viewer, cam = v.camera;
-    const high = cam.position.y > 3.2;  // overview: every room, no walls in the way
     const now = performance.now();
     const W = window.innerWidth, H = window.innerHeight;
+    // only when the view changed (or a wall check is due): a still view writes nothing
+    const key = `${cam.matrixWorld.elements.join()},${cam.projectionMatrix.elements[0]},${W},${H}`;
+    if (key === this._viewKey && now < this._recheckAt) return;
+    this._viewKey = key;
+    this._recheckAt = now + OCCLUDE_EVERY_MS;
+    const high = cam.position.y > 3.2;  // overview: every room, no walls in the way
     for (const t of this.tags) {
       const p = t.pos.clone();
       if (high) p.y = 0.4;
@@ -99,10 +105,12 @@ export class PoiLayer {
         this.ray.far = Infinity;
       }
       if (!high && t.blocked) vis = false;
-      t.el.classList.toggle('hidden', !vis);
+      if (vis !== t.vis) { t.el.classList.toggle('hidden', !vis); t.vis = vis; }
       if (vis) {
-        t.el.style.transform = `translate(${(p.x * 0.5 + 0.5) * W}px, ${(-p.y * 0.5 + 0.5) * H}px) translate(-50%, -50%)`;
-        t.el.style.opacity = high ? 1 : Math.max(0.35, Math.min(1, 1.4 - dist / TAG_FAR_M));
+        const tf = `translate(${Math.round((p.x * 0.5 + 0.5) * W)}px, ${Math.round((-p.y * 0.5 + 0.5) * H)}px) translate(-50%, -50%)`;
+        const op = high ? '1' : Math.max(0.35, Math.min(1, 1.4 - dist / TAG_FAR_M)).toFixed(2);
+        if (tf !== t.tf) { t.el.style.transform = tf; t.tf = tf; }
+        if (op !== t.op) { t.el.style.opacity = op; t.op = op; }
       }
     }
   }

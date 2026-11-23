@@ -98,8 +98,13 @@ export class SpatialEngineViewer {
    * GPUs cannot fill 200k splats at full resolution); once it stops, redraw at full resolution.
    */
   _adaptResolution(dt, moving) {
-    // splats beyond 1.5x device pixels cost a lot of fill for detail the eye barely sees
-    const top = this.splatViewer ? Math.min(this.maxPixelRatio, 1.5) : this.maxPixelRatio;
+    // splats beyond 1.5x device pixels cost a lot of fill for detail the eye barely sees. Desktops
+    // with 1x screens draw still frames at 1.5x too (cleaner splat edges); moving frames stay at
+    // most at the device ratio and adapt down to hold ~50 fps, so smoothness pays nothing for it
+    // (each step up while moving would also resize the canvas, a visible hitch). Phones keep
+    // their device ratio, capped.
+    const top = this.splatViewer ? (this.roam.touch ? Math.min(this.maxPixelRatio, 1.5) : 1.5) : this.maxPixelRatio;
+    const motionTop = Math.min(top, Math.max(1, this.maxPixelRatio));
     if (!moving) {
       this._frameTimes.length = 0;
       if (this._idleFor > 0.35 && this.pixelRatio !== top) {
@@ -109,7 +114,7 @@ export class SpatialEngineViewer {
       return;
     }
     // learned across movements, so each one starts at a smooth size; phone GPUs start low and climb
-    this._motionRatio ??= this.roam.touch ? Math.min(top, 1) : top;
+    this._motionRatio ??= this.roam.touch ? Math.min(motionTop, 1) : motionTop;
     this._setPixelRatio(this._motionRatio);
     if (dt > 0.5) return;  // tab switch or load hitch, not a rendering cost
     const target = 1 / 50;
@@ -123,7 +128,7 @@ export class SpatialEngineViewer {
       // fill cost scales with pixel count, i.e. with the ratio squared
       this._motionRatio = Math.max(this.minPixelRatio, this._motionRatio * Math.max(0.6, Math.sqrt(target / avg)));
     } else if (avg < 1 / 55) {  // vsync caps most screens at 60 fps, so "fast" means near 16.7 ms
-      this._motionRatio = Math.min(top, this._motionRatio * 1.06);
+      this._motionRatio = Math.min(motionTop, this._motionRatio * 1.06);
     }
   }
 

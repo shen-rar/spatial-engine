@@ -87,7 +87,12 @@ Layout modelled on the renderify field viewer: plan map, real-frame panel, enter
 - The scene, its collision mesh, camera path and navigation grid load in parallel; the
   navigation grid is cached per scene on the backend.
 - The view is drawn only while something changes; a still view uses no GPU. While moving, the
-  render resolution adapts to hold ~50 fps and returns to full sharpness when the view stops.
+  render resolution adapts to hold ~50 fps (never above the screen's own ratio, so no canvas
+  resizes mid-move); when the view stops it redraws sharper, at 1.5x on desktops (cleaner splat
+  edges even on 1x screens). Phones keep their own ratio, capped at 1.5.
+- Overlays (room tags, the destination label, guidance text) are written only when the view or
+  their values change, so a still view costs no layout or style work, with or without a route;
+  the floor plan's room names are drawn once and cached.
 - The backend sends cross-origin isolation headers so the splat sorter shares memory with its
   worker, gzips JSON and scripts, and lets browsers revalidate scene files by ETag.
 - Splats are fill bound: frame time scales with screen pixels. The status bar shows
@@ -102,13 +107,14 @@ Layout modelled on the renderify field viewer: plan map, real-frame panel, enter
 | Previous / next capture spot | **[** / **]** (spots where the camera actually stood, so splats look sharpest) |
 | Orbit / pan / zoom the whole scene | **M** (overview), then mouse |
 | Walk first person (wall collision) | **F**, then WASD + mouse, Shift sprints, Esc exits |
-| Auto-navigate to a spot | double-click the floor |
-| POI search + fly-to | type a label, e.g. "espresso machine" |
+| Auto-navigate to a spot | double-click the floor (walks there) |
+| Search rooms and objects, route there | type in *Find in scene*, e.g. "kitchen", "3-seater sofa"; Enter |
+| Room name tags | **L** |
 | Plan (top-down) view | **M** |
 | Toggle points / mesh / blueprint lines | **P** |
 | Measure distance | **U**, click two points; the first measurement asks for a real length to calibrate the scale |
 
-Set `VITE_API_BASE_URL` for a remote backend, or `API_PROXY_TARGET` to point the dev server's proxy at a backend other than `localhost:8000`. Viewing works without the backend; navigation and search need it.
+Set `VITE_API_BASE_URL` for a remote backend, or `API_PROXY_TARGET` to point the dev server's proxy at a backend other than `localhost:8000`. Viewing, search and routing work without the backend (scenes with `navgrid.json` and `pois.json`).
 
 ## Training splats (GPU)
 ```bash

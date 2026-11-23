@@ -51,6 +51,7 @@ export class Navigator {
     this._lastInside = null;
     this._replanAt = 0;
     this._uiAt = 0;
+    this._dom = new Map();  // last value written per element and property (see _set)
     this.onChange = () => {};
 
     this.$('nav-end').onclick = () => this.end();
@@ -60,6 +61,17 @@ export class Navigator {
   }
 
   get active() { return this.mode !== 'idle'; }
+
+  /** Write a DOM property only when it changes: a still view causes no style or layout work. */
+  _set(id, prop, value) {
+    const k = `${id}.${prop}`;
+    if (this._dom.get(k) === value) return;
+    this._dom.set(k, value);
+    const el = this.$(id);
+    if (prop === 'text') el.textContent = value;
+    else if (prop === 'hidden') el.classList.toggle('hidden', value);
+    else el.style[prop] = value;
+  }
 
   /** Where "you" are on the floor: the camera when it is inside the house, else where it last was. */
   origin() {
@@ -256,19 +268,18 @@ export class Navigator {
     if (!this.route || (!force && this.mode === 'arrived')) return;
     const p = this._progress();
     const left = Math.max(0, this.route.total - p.s);
-    this.$('nav-dest').textContent = this.dest.name;
+    this._set('nav-dest', 'text', this.dest.name);
     const secs = Math.round(left / ETA_SPEED);
     const eta = secs < 60 ? `${secs} s` : `${Math.round(secs / 60)} min`;
-    this.$('nav-meta').textContent = [this.dest.sub, `${left.toFixed(1)} m`, eta].filter(Boolean).join(' · ');
+    this._set('nav-meta', 'text', [this.dest.sub, `${left.toFixed(1)} m`, eta].filter(Boolean).join(' · '));
     const [text, icon] = this._instruction(p.s);
-    this.$('nav-step-text').textContent = text;
-    this.$('nav-step-icon').style.transform = `rotate(${icon}deg)`;
-    this.$('nav-walk').textContent = this.mode === 'auto' ? 'Pause' : 'Walk me there';
+    this._set('nav-step-text', 'text', text);
+    this._set('nav-step-icon', 'transform', `rotate(${icon}deg)`);
+    this._set('nav-walk', 'text', this.mode === 'auto' ? 'Pause' : 'Walk me there');
     // compass: the way to go, relative to where the camera looks (inside only)
-    const arrow = this.$('nav-arrow');
     const cam = this.viewer.camera, c = cam.position;
     const show = c.y < 3 && this.mode !== 'arrived';
-    arrow.classList.toggle('hidden', !show);
+    this._set('nav-arrow', 'hidden', !show);
     if (show) {
       const ahead = this._pointAt(Math.min(this.route.total, p.s + 1.5));
       const f = new THREE.Vector3();
@@ -276,21 +287,20 @@ export class Navigator {
       const fx = f.x, fz = f.z, fl = Math.hypot(fx, fz) || 1;
       const tx = ahead[0] - c.x, tz = ahead[1] - c.z;
       const ang = Math.atan2((tx * -fz + tz * fx) / fl, (tx * fx + tz * fz) / fl);
-      arrow.style.transform = `translateX(-50%) rotate(${ang}rad)`;
+      this._set('nav-arrow', 'transform', `translateX(-50%) rotate(${ang.toFixed(2)}rad)`);
     }
   }
 
   /** The destination's name floats above its beacon. */
   _placeLabel() {
-    const el = this.$('nav-label');
-    if (!this.dest || !this.route) { el.classList.add('hidden'); return; }
+    if (!this.dest || !this.route) { this._set('nav-label', 'hidden', true); return; }
+    this._set('nav-label', 'text', this.dest.name);
     const p = new THREE.Vector3(this.dest.x, 2.75, this.dest.z).project(this.viewer.camera);
     const vis = p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1;
-    el.classList.toggle('hidden', !vis);
+    this._set('nav-label', 'hidden', !vis);
     if (vis) {
-      el.textContent = this.dest.name;
-      el.style.left = `${(p.x * 0.5 + 0.5) * window.innerWidth}px`;
-      el.style.top = `${(-p.y * 0.5 + 0.5) * window.innerHeight}px`;
+      this._set('nav-label', 'left', `${Math.round((p.x * 0.5 + 0.5) * window.innerWidth)}px`);
+      this._set('nav-label', 'top', `${Math.round((-p.y * 0.5 + 0.5) * window.innerHeight)}px`);
     }
   }
 
@@ -401,6 +411,7 @@ export class Navigator {
   _arrive() {
     if (this.mode === 'arrived') return;
     this.mode = 'arrived';
+    this._dom.clear();
     this.$('nav-panel').classList.add('arrived');
     this.$('nav-step-text').textContent = `You have arrived at ${this.dest.name}`;
     this.$('nav-step-icon').style.transform = '';
@@ -411,6 +422,7 @@ export class Navigator {
 
   end() {
     this.mode = 'idle';
+    this._dom.clear();
     this.route = null;
     this.dest = null;
     this._clearMeshes();

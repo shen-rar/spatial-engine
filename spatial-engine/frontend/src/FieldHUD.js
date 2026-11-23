@@ -112,6 +112,30 @@ export class FieldHUD {
     }
   }
 
+  /** Room names on a transparent layer, drawn once per display size (text is the slow part). */
+  _labels(W, k) {
+    const key = `${W},${k.toFixed(2)},${this.roomLabels.length}`;
+    if (this._labelKey === key) return this._labelLayer;
+    this._labelKey = key;
+    const c = this._labelLayer ?? (this._labelLayer = document.createElement('canvas'));
+    c.width = c.height = W;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, W, W);
+    ctx.font = `600 ${Math.round(10 * k)}px Inter, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    for (const r of this.roomLabels) {
+      const [px, py] = this._worldToCanvas(r.x, r.z);
+      ctx.lineWidth = 3 * k;
+      ctx.strokeStyle = 'rgba(10,15,20,.85)';
+      ctx.strokeText(r.name, px, py);
+      ctx.fillStyle = '#f3f4f6';
+      ctx.fillText(r.name, px, py);
+    }
+    return c;
+  }
+
   _worldToCanvas(x, z) {
     const m = this.map;
     const ix = (x - m.origin[0]) / m.cell;
@@ -159,19 +183,7 @@ export class FieldHUD {
     ctx.drawImage(this.base, x0, y0, m.nx * s, m.nz * s);
 
     const k = W / Math.max(1, this.canvas.clientWidth || W);  // canvas px per CSS px
-    if (this.roomLabels.length) {
-      ctx.font = `600 ${Math.round(10 * k)}px Inter, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (const r of this.roomLabels) {
-        const [px, py] = this._worldToCanvas(r.x, r.z);
-        ctx.lineWidth = 3 * k;
-        ctx.strokeStyle = 'rgba(10,15,20,.85)';
-        ctx.strokeText(r.name, px, py);
-        ctx.fillStyle = '#f3f4f6';
-        ctx.fillText(r.name, px, py);
-      }
-    }
+    if (this.roomLabels.length) ctx.drawImage(this._labels(W, k), 0, 0);
     if (this.route.length > 1) {
       ctx.strokeStyle = '#ffffff';
       ctx.setLineDash([8, 5]);
