@@ -185,6 +185,8 @@ export class SpatialEngineViewer {
       this.threeScene.add(this.splatViewer);
       splatP = this.splatViewer.addSplatScene(splatUrl, {
         splatAlphaRemovalThreshold: 5, showLoadingUI: false, progressiveLoad: hasKsplat,
+        // layouts may show a loading bar: 'load-progress' events carry the download percentage
+        onProgress: (percent) => window.dispatchEvent(new CustomEvent('load-progress', { detail: { percent } })),
       }).then(() => { this._setPixelRatio(this.pixelRatio); this.invalidate(); return true; })
         .catch((err) => {
           console.warn('splats failed:', err.message);

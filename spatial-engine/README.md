@@ -65,6 +65,12 @@ with the same algorithms as the backend; a calibration applies to that visit onl
 On Windows set `PYTHONUTF8=1` before running tests. Tests: `python -m pytest tests -v`.
 
 ## Viewer (Field System)
+**Layouts.** The page comes in two layouts that run the same viewer: `frontend/ui/studio/`
+(map-app style: sidebar with search and results, directions card, icon tool bar, help with `?`)
+and `frontend/ui/classic/` (the original panels). The site's main link opens the one named in
+`frontend/index.html` (`DEFAULT_UI`, Studio); add `?ui=classic` to a link to try the other, and
+delete a folder to remove a layout. See `frontend/ui/README.md`.
+
 Layout modelled on the renderify field viewer: plan map, real-frame panel, enter-the-space gate and a sandbox.
 
 - **Plan map (bottom right / top right):** the floor plan with each room tinted and named, walls and furniture, you (dot and view cone), the active route and its destination. Click the map to route to that spot. Scenes without a navigation build show the mesh map instead (open, blocked, unseen, capture path).

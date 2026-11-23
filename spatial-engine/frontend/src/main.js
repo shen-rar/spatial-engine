@@ -173,6 +173,7 @@ async function main() {
     setDot('conn-status', 'conn-text', 'Error');
     hud.setStamp(false, 'load failed');
     hud.setSubtitle(`Failed to load "${SCENE_ID}". Check the backend at ${API_BASE_URL || 'this origin'}.`);
+    window.dispatchEvent(new CustomEvent('scene-ready', { detail: { error: String(err) } }));
   }
 
   // Points of interest (scenes built with build_navigation.py): every room and object can be
@@ -215,11 +216,15 @@ async function main() {
   if (blueprint || index) {
     $('btn-find').hidden = false;
     $('btn-find').onclick = () => $('btn-find').classList.toggle('on', document.body.classList.toggle('find-open'));
-    // the menu sits under the (now taller) search panel
-    const place = () => { $('toolbar').style.top = `${$('search-panel').getBoundingClientRect().bottom + 10}px`; };
-    place();
-    window.addEventListener('resize', place);
+    // layouts whose menu sits under the (now taller) search panel ask for it: data-follow="search"
+    if ($('toolbar').dataset.follow === 'search') {
+      const place = () => { $('toolbar').style.top = `${$('search-panel').getBoundingClientRect().bottom + 10}px`; };
+      place();
+      window.addEventListener('resize', place);
+    }
   }
+  // layouts can hide a loading screen, show tips, etc.
+  window.dispatchEvent(new CustomEvent('scene-ready', { detail: { blueprint, pois: !!index } }));
 }
 
 main();

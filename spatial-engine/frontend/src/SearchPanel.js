@@ -15,7 +15,8 @@ export class SearchPanel {
     this.count = this.$('obj-count');
     this.rows = [];
     this.cursor = -1;
-    this.input.placeholder = 'Search rooms and objects, e.g. kitchen, 3-seater sofa';
+    // layouts can keep their own wording (data-own-placeholder)
+    if (!('ownPlaceholder' in this.input.dataset)) this.input.placeholder = 'Search rooms and objects, e.g. kitchen, 3-seater sofa';
     this.input.addEventListener('input', () => this.render());
     this.input.addEventListener('keydown', (e) => this._key(e));
     this.$('search-btn').onclick = () => this._pick(this.cursor >= 0 ? this.cursor : 0);

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <title>Spatial Engine · Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d0f12'/%3E%3Cpath d='M16 5l8 18-8-4.5L8 23z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<!--
+  Studio layout: a map-app style sidebar (house, view, search, results), a floating guidance card,
+  a bottom tool bar and corner cards. The element ids are the ones src/main.js and its modules use,
+  so this page runs the same viewer as every other layout in ui/. Delete this folder to remove it.
+-->
+<body class="studio" data-uis='__UI_LIST__'>
+  <div id="canvas-container"></div>
+
+  <!-- loading screen (studio.js): progress from 'load-progress', hidden on 'scene-ready' -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="ld-card">
+      <svg class="ld-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#16191f"/><path d="M16 5l8 18-8-4.5L8 23z" fill="#f59e0b"/></svg>
+      <div class="ld-title">Opening the house</div>
+      <div class="ld-bar"><i id="ld-fill"></i></div>
+      <div id="ld-text">Preparing the 3D model…</div>
+    </div>
+  </div>
+
+  <aside id="sidebar" aria-label="House, search and results">
+    <div class="sb-top">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1c2027"/><path d="M16 5l8 18-8-4.5L8 23z" fill="#f59e0b"/></svg>
+        <span>Spatial Engine</span>
+      </div>
+      <div class="sb-actions">
+        <button id="btn-help" class="icon-btn" type="button" title="Help and shortcuts (?)" aria-label="Help and shortcuts">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".7" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button id="btn-collapse" class="icon-btn" type="button" title="Hide panel" aria-label="Hide panel">
+          <svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <header id="hud">
+      <div class="hud-top"><select id="scene-select" aria-label="Choose a house" title="Choose a house"></select></div>
+      <div class="title-row"><div id="title">Loading</div></div>
+      <div id="subtitle">Loading…</div>
+      <div id="style-toggle" role="group" aria-label="View" hidden>
+        <button data-style="photoreal" title="Photoreal 3D model">Photoreal</button>
+        <button data-style="blueprint" title="Measured line model of the same house">Blueprint</button>
+        <button id="btn-overlay" title="Draw the blueprint over the photoreal model" hidden>Overlay</button>
+      </div>
+    </header>
+
+    <section id="search-panel" aria-label="Find in the house">
+      <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+        <input type="search" id="search-input" placeholder="Search rooms and objects" data-own-placeholder autocomplete="off" enterkeyhint="go" aria-label="Search rooms and objects">
+        <kbd class="slash" title="Press / to search">/</kbd>
+        <button id="search-btn" type="button" title="Go to the top result" aria-label="Go to the top result">
+          <svg viewBox="0 0 24 24"><path d="M5 12h13m-5-5 5 5-5 5"/></svg>
+        </button>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="Quick filters">
+        <button type="button" data-q="" class="on">All</button>
+        <button type="button" data-q="seating">Seating</button>
+        <button type="button" data-q="tables">Tables</button>
+        <button type="button" data-q="lighting">Lighting</button>
+        <button type="button" data-q="decor">Decor</button>
+      </div>
+      <div class="nav-info" id="nav-info">
+        <div class="row"><span>Distance</span><span class="value" id="nav-distance">-</span></div>
+        <div class="row"><span>Clearance</span><span class="value" id="nav-clearance">-</span></div>
+        <div class="row"><span>Waypoints</span><span class="value" id="nav-waypoints">-</span></div>
+        <button class="clear-btn" id="clear-path-btn">Clear route</button>
+      </div>
+      <div class="poi-results" id="poi-results"></div>
+      <div id="obj-list" hidden>
+        <div class="obj-list-head"><span id="obj-count"></span><span>Click to go</span></div>
+        <div id="obj-list-items"></div>
+      </div>
+    </section>
+
+    <footer class="sb-foot">
+      <div id="status-bar">
+        <div class="status-item"><span class="status-dot" id="conn-status"></span><span id="conn-text">Connecting…</span></div>
+        <div class="status-item"><span class="status-dot" id="mesh-status"></span><span id="mesh-text">Mesh</span></div>
+        <div class="status-item"><span class="status-dot" id="splat-status"></span><span id="splat-text">Model</span></div>
+        <div class="status-item" id="gpu-item" hidden><span class="status-dot warning" id="gpu-status"></span><span id="gpu-text"></span></div>
+      </div>
+      <label class="ui-pick" title="Page layout">Layout <select id="ui-switch" aria-label="Page layout"></select></label>
+    </footer>
+  </aside>
+  <button id="btn-expand" class="fab" type="button" title="Show panel (/)" aria-label="Show panel">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+  </button>
+  <div id="status-stamp">Live</div>
+
+  <!-- guidance: a card over the 3D view (Navigator.js) -->
+  <section id="nav-panel" class="panel hidden" aria-live="polite" aria-label="Navigation">
+    <div class="nav-head">
+      <div class="nav-titles"><div class="eyebrow">Directions to</div><div id="nav-dest"></div><div id="nav-meta"></div></div>
+      <button id="nav-end" aria-label="End navigation" title="End navigation">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="nav-step"><svg id="nav-step-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 8h-4.5v10h-5V11H5z"/></svg><span id="nav-step-text"></span></div>
+    <div class="nav-actions"><button id="nav-walk" class="primary">Walk me there</button><button id="nav-jump">Jump there</button></div>
+  </section>
+
+  <aside id="ref-panel" class="panel empty" aria-label="Captured frame">
+    <div class="panel-head"><span class="panel-label">Captured frame</span>
+      <button class="icon-btn sm" type="button" id="ref-min" title="Hide" aria-label="Hide captured frame"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button></div>
+    <img id="ref-img" alt="A frame from the original capture">
+  </aside>
+
+  <section id="map-wrap" class="panel" aria-label="Floor plan">
+    <div class="panel-head"><span class="panel-label">Floor plan</span>
+      <button class="icon-btn sm" type="button" id="map-min" title="Shrink" aria-label="Shrink floor plan"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button></div>
+    <canvas id="minimap" width="500" height="500"></canvas>
+    <div id="map-legend">
+      <span><i class="sw-you"></i>you</span>
+      <span><i class="sw-free"></i>open</span>
+      <span><i class="sw-obstacle"></i>blocked</span>
+      <span><i class="sw-unknown"></i>unseen</span>
+      <span><i class="sw-path"></i>capture</span>
+      <span id="legend-route" style="display:none"><i class="sw-route"></i>route</span>
+      <span id="legend-prop" style="display:none"><i class="sw-prop"></i>placed</span>
+    </div>
+  </section>
+
+  <section id="obj-card" class="panel hidden" aria-label="Selected object" aria-live="polite">
+    <div class="head"><div class="panel-label">Selected object</div><button id="obj-close" title="Close (Esc)" aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="obj-photo"><img id="obj-img" alt=""></div>
+    <div id="obj-name"></div>
+    <div id="obj-type"></div>
+    <div id="obj-dims"></div>
+    <div class="note">Measured from the capture. Values marked typical are standard for this kind of piece.</div>
+    <div class="actions"><button id="obj-go" class="primary" hidden>Directions</button><button id="obj-orbit">Orbit 360°</button></div>
+  </section>
+  <div id="obj-tip" class="hidden"></div>
+
+  <div id="room-tags"></div>
+  <section id="poi-pop" class="panel hidden" aria-live="polite">
+    <img id="pop-img" alt="" hidden>
+    <div class="pop-body">
+      <div class="pop-head"><div id="pop-name"></div><button id="pop-close" aria-label="Close" title="Close (Esc)">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div id="pop-meta"></div>
+      <div class="pop-actions"><button id="pop-go" class="primary">Directions</button><button id="pop-jump">Jump there</button></div>
+    </div>
+  </section>
+  <div id="nav-arrow" class="hidden" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3l15 33-15-8.5L9 36z"/></svg></div>
+  <div id="nav-label" class="hidden"></div>
+
+  <div id="center-hint">Enter the scene</div>
+  <div id="reticle" class="hidden"></div>
+  <div id="reticle-label" class="hidden"></div>
+  <div id="carry-hint" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="readout"></div>
+
+  <section id="sandbox" class="panel hidden" aria-label="Prop tray">
+    <div class="sb-head"><span>Prop tray <em id="sandbox-count">0 placed</em></span><button id="sandbox-close" title="Exit (G)" aria-label="Exit prop tray">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="prop-palette">
+      <button data-prop="cone"><kbd>1</kbd>Cone</button>
+      <button data-prop="barrier"><kbd>2</kbd>Barrier</button>
+      <button data-prop="crate"><kbd>3</kbd>Crate</button>
+      <button data-prop="sign"><kbd>4</kbd>Sign</button>
+    </div>
+    <div id="sandbox-carry-actions" class="hidden">
+      <button id="sandbox-place">Place</button><button id="sandbox-rotate">Rotate</button><button id="sandbox-cancel">Cancel</button>
+    </div>
+    <div id="sandbox-actions">
+      <button id="sandbox-route">Route to last</button><button id="sandbox-clear">Clear</button><button id="sandbox-share">Share</button>
+    </div>
+    <div id="sandbox-hint"><b>1–4</b> add · <b>Click</b> place · <b>R</b> rotate · <b>Del</b> remove · <b>T</b> route · <b>G</b> close</div>
+  </section>
+
+  <nav id="toolbar" aria-label="Tools">
+    <button id="btn-walk" type="button" title="Walk with WASD and the mouse (F)">
+      <svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="m9.5 21 2.2-6.2 2.8 2.7V21M8 11.5l3.2-2.8 3.3 1 1.8 3.3M11.2 8.7 10 14.8"/></svg>
+      <span>Walk</span><kbd>F</kbd></button>
+    <button id="btn-plan" type="button" title="See the whole house from above (M)">
+      <svg viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.7L12 13 3.5 8.2 12 3.5Z"/><path d="m3.5 12.5 8.5 4.8 8.5-4.8M3.5 16.5l8.5 4.8 8.5-4.8"/></svg>
+      <span>Overview</span><kbd>M</kbd></button>
+    <button id="btn-measure" type="button" title="Measure a distance: click two points (U)">
+      <svg viewBox="0 0 24 24"><path d="M3.5 16.5 16.5 3.5l4 4-13 13z"/><path d="m7.5 12.5 1.8 1.8M10.5 9.5l1.8 1.8M13.5 6.5l1.8 1.8"/></svg>
+      <span>Measure</span><kbd>U</kbd></button>
+    <button id="btn-labels" type="button" title="Show or hide room names (L)" hidden>
+      <svg viewBox="0 0 24 24"><path d="M3.5 12.2V3.5h8.7l8.3 8.3-8.7 8.7-8.3-8.3Z"/><circle cx="7.8" cy="7.8" r="1.4"/></svg>
+      <span>Labels</span><kbd>L</kbd></button>
+    <button id="btn-sandbox" type="button" title="Place props on the floor (G)">
+      <svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+      <span>Props</span><kbd>G</kbd></button>
+    <button id="btn-find" class="phone-only" type="button" hidden>
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><span>Find</span></button>
+    <button id="btn-map" class="phone-only" type="button" hidden>
+      <svg viewBox="0 0 24 24"><path d="m3.5 6.5 5.5-3 6 3 5.5-3v14l-5.5 3-6-3-5.5 3v-14Z"/><path d="M9 3.5v14M15 6.5v14"/></svg><span>Map</span></button>
+  </nav>
+  <div id="joystick" aria-label="Walk: drag the stick"><div id="joy-knob"></div></div>
+
+  <!-- first-visit tips and the help window (studio.js) -->
+  <div id="tips" class="panel" hidden>
+    <div class="tips-row">
+      <div class="tip"><b>Drag</b><span>to look around</span></div>
+      <div class="tip"><b>Click</b><span>anything to see what it is</span></div>
+      <div class="tip"><b>Search</b><span>to get walking directions</span></div>
+      <div class="tip desk"><b>F</b><span>to walk with WASD</span></div>
+    </div>
+    <button id="tips-ok" class="primary" type="button">Got it</button>
+  </div>
+  <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="help-card panel">
+      <div class="help-head"><h2 id="help-title">How to use</h2><button id="help-close" class="icon-btn" aria-label="Close help">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="help-grid">
+        <section>
+          <h3>Find and go</h3>
+          <p>Type a room or object in the search bar (<kbd>/</kbd>), e.g. <i>kitchen</i>, <i>3-seater sofa</i>, <i>fridge</i>. Pick a result to get a walking route around the furniture.</p>
+          <p><b>Walk me there</b> walks the route for you; <b>Jump there</b> glides straight to it. Or walk yourself: the route follows you.</p>
+        </section>
+        <section>
+          <h3>Look and identify</h3>
+          <p>Drag to look around. Click any object or the floor to see its name, room and size. Room names float over the rooms.</p>
+          <p>Double-click the floor to walk to that spot.</p>
+        </section>
+      </div>
+      <h3>Keyboard</h3>
+      <table class="keys">
+        <tr><td><kbd>/</kbd></td><td>Search</td><td><kbd>F</kbd></td><td>Walk (then <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, mouse, Shift runs, Esc stops)</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Overview from above</td><td><kbd>[</kbd> <kbd>]</kbd></td><td>Previous / next capture spot</td></tr>
+        <tr><td><kbd>U</kbd></td><td>Measure</td><td><kbd>O</kbd></td><td>Slow look-around</td></tr>
+        <tr><td><kbd>L</kbd></td><td>Room names</td><td><kbd>G</kbd></td><td>Prop tray</td></tr>
+        <tr><td><kbd>?</kbd></td><td>This help</td><td><kbd>Esc</kbd></td><td>Close a card or this window</td></tr>
+      </table>
+      <p class="help-foot">On a phone: drag to look, tap to identify, double-tap the floor to walk there; <b>Walk</b> shows a thumb stick.</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./studio.js"></script>
+</body>
+</html>
