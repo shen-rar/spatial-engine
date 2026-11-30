@@ -3,7 +3,10 @@
 Video -> gravity-aligned, metric 3D scene -> web viewer you can walk through, with rooms and
 objects you can search and click, and guided walking routes around walls and furniture.
 
-Live: https://spatial-engine.spatial-engine.workers.dev (three homes; the house menu switches).
+Team Halo: Praveen (team leader), Dhruthidhar, Vishal Karthikeyan K, M S Jayamouthikhan.
+
+Live: https://spatial-engine-studio.spatial-engine.workers.dev (three homes; the house menu
+switches; opens in the Studio layout, the original is at `?ui=classic`).
 
 ## Pipeline (SOP)
 1. **Ingest** - `backend/ingestion/frame_selector.py`: blur rejection (Laplacian variance) + optical-flow parallax gating -> keyframes.
