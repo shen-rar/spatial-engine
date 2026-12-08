@@ -41,7 +41,7 @@ EYE_HEIGHT_M = 1.5
 
 # items that never block the way: flat on the floor, on the walls, hanging or on a surface
 NON_BLOCKING = {"rug", "wall_art", "mirror", "pendant_light", "chandelier", "cushion", "vase",
-                "decor", "sculpture", "table_lamp"}
+                "decor", "sculpture", "table_lamp", "window", "door", "wall_shelf", "ceiling_fan"}
 
 STATUS_OUTSIDE, STATUS_WALKABLE, STATUS_BLOCKED = 0, 1, 2
 

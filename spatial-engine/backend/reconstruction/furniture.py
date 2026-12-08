@@ -39,6 +39,11 @@ SPECS = {
     "staircase": (3.2, (2.5, 4.5), 2.2, 1.1),
     "outdoor_sofa": (0.75, (1.6, 3.0), 1.2, 0.85),
     "outdoor_armchair": (0.75, (0.7, 0.9), 0.8, 0.8),
+    # bedrooms and hostel rooms
+    "bed": (0.45, (1.8, 2.2), 1.2, 0.95),
+    "wardrobe": (2.0, (0.8, 1.4), 0.8, 0.6),
+    "study_desk": (0.75, (0.9, 1.6), 0.9, 0.6),
+    "chair": (0.85, (0.45, 0.62), 0.6, 0.5),
 }
 FURNITURE = set(SPECS)  # the pieces that stand on the floor and get nudged apart
 
@@ -65,13 +70,17 @@ ITEMS = {
     "refrigerator": (2.0, (0.7, 1.8), 0.8, 0.7, "floor"),
     "shelf": (1.8, (0.6, 3.0), 0.8, 0.35, "floor"),
     "piano": (1.0, (1.2, 1.9), 0.9, 1.6, "floor"),
+    "wall_shelf": (0.9, (0.6, 1.4), 0.5, 0.3, "wall"),
+    "ceiling_fan": (0.35, (1.0, 1.4), 1.0, 1.2, "ceiling"),
+    "window": (1.3, (0.8, 2.2), 0.5, 0.05, "wall"),
+    "door": (2.1, (0.8, 1.2), 0.5, 0.05, "wall"),
 }
 SPECS.update({t: v[:4] for t, v in ITEMS.items()})
 PLACE = {t: v[4] for t, v in ITEMS.items()}
 # heights (m) the points of an item may have when it is measured
 BANDS = {"floor": (0.06, 2.6), "surface": (0.3, 2.2), "wall": (0.3, 3.6), "ceiling": (1.4, 6.0), "flat": (-0.15, 0.12)}
 # round or square in plan: their depth is their width
-ROUND = {"coffee_table", "armchair", "stool", "side_table", "plant", "floor_lamp", "table_lamp", "pendant_light",
+ROUND = {"coffee_table", "armchair", "stool", "chair", "ceiling_fan", "side_table", "plant", "floor_lamp", "table_lamp", "pendant_light",
          "chandelier", "vase", "decor", "sculpture", "ottoman"}
 
 
@@ -114,7 +123,7 @@ def _piece_layer(d, uu, vv, box, band=0.5, min_share=0.05, nearest=False):
 # thin plane of few points) and stairs (their points climb along the run; they follow a wall)
 # keep the camera's
 ELONGATED = {"sofa", "sectional", "dining_set", "pool_table", "kitchen_island", "counter", "bar_counter",
-             "outdoor_sofa"}
+             "outdoor_sofa", "bed"}
 
 
 def _long_axis(xz):
@@ -697,6 +706,32 @@ def draw_piece(piece, yaw):
         pen.line((-W / 2, -hd, 0.9), (W / 2, -hd, top + 0.9))                  # handrail
         pen.line((-W / 2, -hd, 0), (-W / 2, -hd, 0.9))
         pen.line((W / 2, -hd, top), (W / 2, -hd, top + 0.9))
+    elif t == "bed":
+        # a single cot: frame on legs, mattress on top, pillow at one end
+        Hb = min(max(H, 0.35), 0.6)
+        hw, hd = W / 2, D / 2
+        pen.box(-hw, -hd, hw, hd, Hb - 0.28, Hb - 0.14)
+        pen.box(-hw + 0.02, -hd + 0.02, hw - 0.02, hd - 0.02, Hb - 0.14, Hb)
+        for su in (-1, 1):
+            for sv in (-1, 1):
+                pen.line((su * (hw - 0.04), sv * (hd - 0.04), 0), (su * (hw - 0.04), sv * (hd - 0.04), Hb - 0.28))
+        pen.box(-hw + 0.06, -hd + 0.12, -hw + 0.42, hd - 0.12, Hb, Hb + 0.1)
+    elif t == "wardrobe":
+        Hw = min(max(H, 1.6), 2.4)
+        hw, hd = W / 2, D / 2
+        pen.box(-hw, -hd, hw, hd, 0.0, Hw)
+        pen.line((0, -hd, 0.05), (0, -hd, Hw - 0.05))                        # two doors
+        for u in (-0.05, 0.05):
+            pen.line((u, -hd - 0.02, Hw * 0.45), (u, -hd - 0.02, Hw * 0.6))  # handles
+    elif t == "study_desk":
+        hw, hd = W / 2, D / 2
+        pen.box(-hw, -hd, hw, hd, spec_h - 0.04, spec_h)
+        pen.box(hw - 0.42, -hd + 0.02, hw - 0.02, hd - 0.02, 0.0, spec_h - 0.04)   # drawer pedestal
+        pen.line((hw - 0.42, -hd + 0.02, spec_h - 0.2), (hw - 0.02, -hd + 0.02, spec_h - 0.2))
+        for v in (-hd + 0.04, hd - 0.04):
+            pen.line((-hw + 0.04, v, 0), (-hw + 0.04, v, spec_h - 0.04))
+    elif t == "chair":
+        _chair(pen, 0.0, 0.0, 1.0, s=min(max(W, 0.42), 0.58), seat=0.44, back=min(max(H, 0.75), 0.95))
     elif t in PLACE:
         _draw_item(piece, t, W, D, ctr, u_axis, v_axis, R, pen)
     else:
@@ -784,6 +819,31 @@ def _draw_item(piece, t, W, D, ctr, u_axis, v_axis, R, pen):
             for i in range(1, n):
                 u = -W / 2 + W * i / n
                 p.line((u, -D / 2, 0.08), (u, -D / 2, h - 0.04))
+    elif t == "wall_shelf":
+        p.box(-W / 2, -D / 2, W / 2, D / 2, 0.0, h)
+        for k in range(1, 3):
+            p.line((-W / 2, -D / 2, h * k / 3), (W / 2, -D / 2, h * k / 3))
+    elif t == "ceiling_fan":
+        p.circle(0, 0, 0.1, 0.0, 10)
+        p.line((0, 0, 0.0), (0, 0, h))                            # down-rod to the ceiling
+        for a in (0.3, 0.3 + 2.094, 0.3 + 4.189):                 # three blades
+            ca, sa = math.cos(a), math.sin(a)
+            n = (-sa * 0.06, ca * 0.06)
+            p.line((0.1 * ca + n[0], 0.1 * sa + n[1], 0.0), (r * ca + n[0], r * sa + n[1], 0.0))
+            p.line((0.1 * ca - n[0], 0.1 * sa - n[1], 0.0), (r * ca - n[0], r * sa - n[1], 0.0))
+            p.line((r * ca + n[0], r * sa + n[1], 0.0), (r * ca - n[0], r * sa - n[1], 0.0))
+    elif t in ("window", "door"):
+        for y in (0.0, h):                                        # frame on the wall plane
+            p.line((-W / 2, 0.0, y), (W / 2, 0.0, y))
+        for u in (-W / 2, W / 2):
+            p.line((u, 0.0, 0.0), (u, 0.0, h))
+        if t == "window":                                         # two panes and grille bars
+            p.line((0.0, 0.0, 0.0), (0.0, 0.0, h))
+            for k in range(1, 6):
+                p.line((-W / 2, 0.0, h * k / 6), (W / 2, 0.0, h * k / 6))
+        else:                                                     # panels and handle
+            p.rect(-W / 2 + 0.1, 0.0, W / 2 - 0.1, 0.0, h * 0.55)
+            p.line((W / 2 - 0.12, 0.0, h * 0.45), (W / 2 - 0.12, 0.0, h * 0.5))
     elif t == "ottoman":
         p.cylinder(0, 0, r, 0.0, h, 20, 6)
     elif t == "bench":
@@ -902,7 +962,9 @@ NAMES = {"sofa": "Sofa", "sectional": "Sectional sofa", "armchair": "Armchair", 
          "chandelier": "Chandelier", "vase": "Vase", "decor": "Decor", "sculpture": "Sculpture", "cushion": "Cushion",
          "rug": "Rug", "wall_art": "Wall art", "mirror": "Mirror", "curtain": "Curtain", "sideboard": "Sideboard",
          "fireplace": "Fireplace", "ottoman": "Ottoman", "bench": "Bench", "refrigerator": "Refrigerator",
-         "shelf": "Shelf", "piano": "Piano"}
+         "shelf": "Shelf", "piano": "Piano", "bed": "Bed", "wardrobe": "Wardrobe", "study_desk": "Study desk",
+         "chair": "Chair", "wall_shelf": "Wall shelf", "ceiling_fan": "Ceiling fan", "window": "Window",
+         "door": "Door"}
 
 
 def describe(piece):

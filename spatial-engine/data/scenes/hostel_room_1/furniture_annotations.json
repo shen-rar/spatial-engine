@@ -1,0 +1,408 @@
+[
+ {
+  "id": "bed_1",
+  "type": "bed",
+  "frame": "frame_000085.jpg",
+  "bbox": [
+   0.02,
+   0.41,
+   0.41,
+   0.53
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "bed_1",
+  "type": "bed",
+  "frame": "frame_001119.jpg",
+  "bbox": [
+   0.07,
+   0.51,
+   0.96,
+   0.84
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "bed_2",
+  "type": "bed",
+  "frame": "frame_000085.jpg",
+  "bbox": [
+   0.52,
+   0.41,
+   0.99,
+   0.53
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "bed_2",
+  "type": "bed",
+  "frame": "frame_000224.jpg",
+  "bbox": [
+   0.38,
+   0.52,
+   1.0,
+   0.78
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "bed_3",
+  "type": "bed",
+  "frame": "frame_000549.jpg",
+  "bbox": [
+   0.0,
+   0.48,
+   0.82,
+   0.88
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "bed_3",
+  "type": "bed",
+  "frame": "frame_000505.jpg",
+  "bbox": [
+   0.0,
+   0.57,
+   1.0,
+   0.92
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "bed_4",
+  "type": "bed",
+  "frame": "frame_000798.jpg",
+  "bbox": [
+   0.22,
+   0.51,
+   1.0,
+   0.85
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "bed_4",
+  "type": "bed",
+  "frame": "frame_000839.jpg",
+  "bbox": [
+   0.0,
+   0.52,
+   0.95,
+   0.87
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "wardrobe_1",
+  "type": "wardrobe",
+  "frame": "frame_000340.jpg",
+  "bbox": [
+   0.05,
+   0.0,
+   0.89,
+   0.96
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "wardrobe_2",
+  "type": "wardrobe",
+  "frame": "frame_000996.jpg",
+  "bbox": [
+   0.17,
+   0.04,
+   0.87,
+   0.92
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "desk_1",
+  "type": "study_desk",
+  "frame": "frame_000260.jpg",
+  "bbox": [
+   0.47,
+   0.51,
+   0.83,
+   0.6
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "desk_1",
+  "type": "study_desk",
+  "frame": "frame_000300.jpg",
+  "bbox": [
+   0.1,
+   0.52,
+   0.47,
+   0.63
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "desk_2",
+  "type": "study_desk",
+  "frame": "frame_000429.jpg",
+  "bbox": [
+   0.1,
+   0.55,
+   0.92,
+   0.8
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "desk_3",
+  "type": "study_desk",
+  "frame": "frame_000916.jpg",
+  "bbox": [
+   0.31,
+   0.52,
+   0.89,
+   0.66
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "desk_4",
+  "type": "study_desk",
+  "frame": "frame_001035.jpg",
+  "bbox": [
+   0.51,
+   0.52,
+   0.88,
+   0.66
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "desk_4",
+  "type": "study_desk",
+  "frame": "frame_001075.jpg",
+  "bbox": [
+   0.17,
+   0.51,
+   0.5,
+   0.63
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "chair_1",
+  "type": "chair",
+  "frame": "frame_000260.jpg",
+  "bbox": [
+   0.39,
+   0.63,
+   0.8,
+   0.92
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "chair_1",
+  "type": "chair",
+  "frame": "frame_000300.jpg",
+  "bbox": [
+   0.0,
+   0.65,
+   0.43,
+   0.9
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "chair_2",
+  "type": "chair",
+  "frame": "frame_000429.jpg",
+  "bbox": [
+   0.21,
+   0.79,
+   0.76,
+   1.0
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "chair_4",
+  "type": "chair",
+  "frame": "frame_001075.jpg",
+  "bbox": [
+   0.23,
+   0.59,
+   0.6,
+   0.9
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "shelf_1",
+  "type": "wall_shelf",
+  "frame": "frame_000260.jpg",
+  "bbox": [
+   0.6,
+   0.09,
+   0.89,
+   0.33
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "shelf_1",
+  "type": "wall_shelf",
+  "frame": "frame_000300.jpg",
+  "bbox": [
+   0.18,
+   0.1,
+   0.47,
+   0.33
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "shelf_2",
+  "type": "wall_shelf",
+  "frame": "frame_000429.jpg",
+  "bbox": [
+   0.08,
+   0.05,
+   0.8,
+   0.35
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "shelf_2",
+  "type": "wall_shelf",
+  "frame": "frame_000383.jpg",
+  "bbox": [
+   0.49,
+   0.05,
+   1.0,
+   0.39
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "shelf_3",
+  "type": "wall_shelf",
+  "frame": "frame_000916.jpg",
+  "bbox": [
+   0.33,
+   0.09,
+   0.89,
+   0.35
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "shelf_4",
+  "type": "wall_shelf",
+  "frame": "frame_001035.jpg",
+  "bbox": [
+   0.51,
+   0.13,
+   0.82,
+   0.32
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "shelf_4",
+  "type": "wall_shelf",
+  "frame": "frame_001075.jpg",
+  "bbox": [
+   0.16,
+   0.11,
+   0.47,
+   0.34
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "window_1",
+  "type": "window",
+  "frame": "frame_000085.jpg",
+  "bbox": [
+   0.1,
+   0.21,
+   0.43,
+   0.42
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "window_2",
+  "type": "window",
+  "frame": "frame_000085.jpg",
+  "bbox": [
+   0.58,
+   0.21,
+   0.91,
+   0.42
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "window_3",
+  "type": "window",
+  "frame": "frame_000585.jpg",
+  "bbox": [
+   0.31,
+   0.11,
+   0.76,
+   0.52
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "window_4",
+  "type": "window",
+  "frame": "frame_000750.jpg",
+  "bbox": [
+   0.45,
+   0.11,
+   0.7,
+   0.55
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "door",
+  "type": "door",
+  "frame": "frame_000665.jpg",
+  "bbox": [
+   0.31,
+   0.1,
+   0.85,
+   0.82
+  ],
+  "facing": "camera"
+ },
+ {
+  "id": "fan_1",
+  "type": "ceiling_fan",
+  "frame": "frame_000000.jpg",
+  "bbox": [
+   0.12,
+   0.12,
+   0.38,
+   0.22
+  ]
+ },
+ {
+  "id": "fan_2",
+  "type": "ceiling_fan",
+  "frame": "frame_000000.jpg",
+  "bbox": [
+   0.7,
+   0.12,
+   0.95,
+   0.22
+  ]
+ }
+]

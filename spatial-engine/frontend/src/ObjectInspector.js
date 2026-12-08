@@ -7,11 +7,11 @@ const BASE_COLOUR = 0xffd27a;   // furniture amber (as drawn by the viewer)
 // how "Find in scene" groups a blueprint's pieces
 const GROUPS = [
   ['Furniture', ['sofa', 'sectional', 'armchair', 'coffee_table', 'side_table', 'dining_set', 'round_dining', 'pool_table',
-    'stool', 'outdoor_sofa', 'outdoor_armchair', 'ottoman', 'bench', 'piano', 'staircase']],
-  ['Lighting', ['chandelier', 'pendant_light', 'floor_lamp', 'table_lamp']],
+    'stool', 'outdoor_sofa', 'outdoor_armchair', 'ottoman', 'bench', 'piano', 'staircase', 'bed', 'study_desk', 'chair']],
+  ['Lighting', ['chandelier', 'pendant_light', 'floor_lamp', 'table_lamp', 'ceiling_fan']],
   ['Décor', ['vase', 'decor', 'sculpture', 'cushion', 'plant', 'rug']],
-  ['Walls and windows', ['wall_art', 'mirror', 'curtain', 'fireplace', 'tv']],
-  ['Kitchen, storage and appliances', ['kitchen_island', 'counter', 'bar_counter', 'sideboard', 'shelf', 'refrigerator']],
+  ['Walls and windows', ['wall_art', 'mirror', 'curtain', 'fireplace', 'tv', 'window', 'door']],
+  ['Kitchen, storage and appliances', ['kitchen_island', 'counter', 'bar_counter', 'sideboard', 'shelf', 'refrigerator', 'wardrobe', 'wall_shelf']],
 ];
 
 /**

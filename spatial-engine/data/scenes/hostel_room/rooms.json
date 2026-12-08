@@ -1,0 +1,10 @@
+[
+  {"name": "Window side", "aliases": ["windows", "back of the room", "window beds"],
+   "objects": ["bed_1", "bed_2", "window_1", "window_2"]},
+  {"name": "Left study area", "aliases": ["study area", "study corner", "desks", "left side"],
+   "objects": ["desk_1", "desk_2", "wardrobe_1", "shelf_1", "shelf_2", "chair_1", "chair_2"]},
+  {"name": "Right study area", "aliases": ["study area", "study corner", "desks", "right side"],
+   "objects": ["desk_3", "desk_4", "wardrobe_2", "shelf_3", "shelf_4", "chair_4"]},
+  {"name": "Entrance", "aliases": ["door", "entry", "doorway", "door side"],
+   "objects": ["door", "bed_3", "bed_4", "window_3", "window_4"]}
+]

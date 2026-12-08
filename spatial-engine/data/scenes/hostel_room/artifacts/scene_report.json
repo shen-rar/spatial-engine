@@ -1,0 +1,13 @@
+{
+  "scene_id": "hostel_room",
+  "keyframes": 234,
+  "models": 8,
+  "registered_images": 234,
+  "points": 19878,
+  "mean_reprojection_px": 0.682,
+  "largest_view_direction_gap_deg": 8.8,
+  "metric_scale": 0.23954416676102444,
+  "assumed_camera_height_m": 1.45,
+  "best_model_dir": "data\\scenes\\hostel_room\\colmap\\full",
+  "keyframes_dir": "data\\scenes\\hostel_room\\keyframes"
+}

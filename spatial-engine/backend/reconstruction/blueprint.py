@@ -156,9 +156,12 @@ def _rectilinear(contour: np.ndarray, min_len_px: float) -> np.ndarray:
     return pts
 
 
-def build_blueprint(art: Path, cameras: np.ndarray | None = None, furniture: list | None = None) -> dict:
+def build_blueprint(art: Path, cameras: np.ndarray | None = None, furniture: list | None = None,
+                    outline: list | None = None) -> dict:
     """furniture: measured pieces (see furniture.py), drawn as recognisable line templates;
-    without it, furniture-sized point clusters are drawn as plain boxes."""
+    without it, furniture-sized point clusters are drawn as plain boxes.
+    outline: optional floor polygon [[x, z], ...] (world) that replaces the footprint read from
+    the points, for rooms whose walls left too few points (white walls filmed from one spot)."""
     p = load_structure_points(art)
     p = p[(p[:, 1] > -0.3) & (p[:, 1] < 9.0)]
     xz = p[:, [0, 2]]
@@ -192,6 +195,9 @@ def build_blueprint(art: Path, cameras: np.ndarray | None = None, furniture: lis
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(1.6 / CELL) | 1,) * 2)
     foot = cv2.morphologyEx(foot, cv2.MORPH_CLOSE, k)
     foot = cv2.morphologyEx(foot, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (int(0.9 / CELL) | 1,) * 2))
+    if outline:
+        foot = np.zeros_like(foot)
+        cv2.fillPoly(foot, [np.round(to_px(np.asarray(outline, float) @ R.T)).astype(np.int32)], 1)
     cnts, _ = cv2.findContours(foot, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     cnts = [c for c in cnts if cv2.contourArea(c) * CELL * CELL > 4.0]
 
@@ -366,7 +372,10 @@ def write_blueprint(scene_dir: Path, source_dir: Path | None = None) -> dict:
     furniture = None
     if (art / "furniture.json").exists():
         furniture = json.loads((art / "furniture.json").read_text())
-    bp = build_blueprint(src, cams, furniture)
+    outline = None  # room_outline.json: [[x, z], ...] floor polygon drawn by hand (optional)
+    if (scene_dir / "room_outline.json").exists():
+        outline = json.loads((scene_dir / "room_outline.json").read_text())
+    bp = build_blueprint(src, cams, furniture, outline)
     # photo of each piece and the capture spot it was filmed from (build_blueprint.object_photos)
     views_file = art / "objects" / "views.json"
     views = json.loads(views_file.read_text()) if views_file.exists() else {}

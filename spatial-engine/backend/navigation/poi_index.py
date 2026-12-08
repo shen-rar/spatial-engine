@@ -16,15 +16,18 @@ import numpy as np
 from backend.navigation.floorplan import FloorGrid, object_footprints
 
 CATEGORY = {
-    "seating": {"sofa", "sectional", "armchair", "outdoor_sofa", "outdoor_armchair", "stool", "ottoman", "bench"},
+    "seating": {"sofa", "sectional", "armchair", "outdoor_sofa", "outdoor_armchair", "stool", "ottoman", "bench",
+                "chair"},
+    "beds": {"bed"},
     "tables": {"coffee_table", "side_table", "dining_set", "round_dining", "kitchen_island", "counter",
-               "bar_counter", "pool_table"},
+               "bar_counter", "pool_table", "study_desk"},
     "lighting": {"chandelier", "pendant_light", "floor_lamp", "table_lamp"},
+    "fans": {"ceiling_fan"},
     "art & decor": {"wall_art", "mirror", "vase", "decor", "sculpture", "cushion", "rug", "curtain"},
     "plants": {"plant"},
-    "storage": {"shelf", "sideboard"},
+    "storage": {"shelf", "sideboard", "wardrobe", "wall_shelf"},
     "appliances": {"refrigerator", "tv"},
-    "structure": {"staircase", "fireplace"},
+    "structure": {"staircase", "fireplace", "window", "door"},
     "music": {"piano"},
 }
 CATEGORY_OF = {t: c for c, ts in CATEGORY.items() for t in ts}
@@ -44,6 +47,10 @@ SYNONYMS = {
     "rug": ["carpet", "mat"], "curtain": ["drapes", "window"], "plant": ["greenery", "pot plant"],
     "shelf": ["bookshelf", "shelves", "cabinet"], "sideboard": ["cabinet", "console", "buffet"],
     "piano": ["music", "keyboard"], "mirror": ["looking glass"], "vase": ["flowers"],
+    "bed": ["cot", "bunk", "sleeping", "mattress"], "wardrobe": ["cupboard", "almirah", "closet", "locker"],
+    "study_desk": ["desk", "study table", "table", "work desk"], "chair": ["seat", "plastic chair"],
+    "wall_shelf": ["shelf", "bookshelf", "rack", "shelves"], "ceiling_fan": ["fan"],
+    "window": ["windows", "grille"], "door": ["entrance", "exit", "doorway"],
 }
 SEAT_WIDTH_M = 0.75  # one sofa seat
 ARMS_M = 0.3         # both armrests together

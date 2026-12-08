@@ -42,6 +42,11 @@ the two with the Photoreal / Blueprint toggle.
 | House | `house` | `house_1` | own capture |
 | Beam House | `beam_house` | `beam_house_1` | *Video of a House Interior*, Kindel Media, Pexels license (`data/videos/house_interior_7578546.mp4`) |
 | Open-Plan House | `open_plan` | `open_plan_1` | *Modern Open-Concept Luxury Living Room and Kitchen Design*, Ethan Raven, Pexels license (`data/videos/open_plan_31617700.mp4`) |
+| hostel-room | `hostel_room` | `hostel_room_1` | own capture, a 4-bed hostel room (`data/videos/hostel_room.mp4`) |
+
+hostel-room is a 40 s clip turned on the spot, so its white walls left few points: its floor
+outline is drawn by hand in `hostel_room_1/room_outline.json` (any blueprint scene can have one),
+and its main model was extended to all 234 frames with relaxed registration before training.
 
 Open-Plan House covers the living room and kitchen; the white lounge and den at the end of the
 clip pass too fast to register. The viewer opens a photoreal scene at the middle capture
