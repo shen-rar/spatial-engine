@@ -292,6 +292,8 @@ def build_blueprint(art: Path, cameras: np.ndarray | None = None, furniture: lis
                         return True
             return False
         merged = [s for s in merged if not hits(s)]
+    if outline:  # a hand-drawn outline means the points were too thin to trust for interior walls
+        merged = []
     for x1, y1, x2, y2 in merged:
         h = min(height_near(x1, y1), height_near(x2, y2), 3.2)
         a0, a1 = to_world(x1, y1, 0), to_world(x2, y2, 0)
